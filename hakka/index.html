@@ -204,6 +204,8 @@ var ac=null;
 function tone(f,t,d,type){if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.18,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+d);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d+.05)}catch(e){}}
 function sndOk(){tone(660,0,.12);tone(990,.1,.2)}
 function sndNo(){tone(220,0,.25,"triangle")}
+function speakText(t){if(!("speechSynthesis" in window)){toast("這台裝置不支援朗讀");return}try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=.85;var vs=window.speechSynthesis.getVoices()||[];for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.indexOf("zh-TW")===0){u.voice=vs[i];break}}window.speechSynthesis.speak(u)}catch(e){toast("朗讀失敗，請再試一次")}}
+function speakCurrent(){if(!R||!R.qs)return;var q=R.qs[R.n];if(!q)return;var t="";if(q.type==="fu")t=q.it.k||"";else if(q.type==="mc")t=(q.it.q||[]).join(" ");else t=q.it.q||"";t=String(t).replace(/_{2,}/g,"空格");if(!t){toast("這題沒有可以朗讀的文字");return}speakText(t)}
 function sndWin(){tone(523,0,.15);tone(659,.15,.15);tone(784,.3,.15);tone(1047,.45,.3)}
 function wrongCount(secs){var n=0;Object.keys(S.wrong).forEach(function(id){if(!secs||secs.indexOf(id.split("-")[0])>=0)n++});return n}
 function lvCount(sec){return Math.ceil(DATA[sec].length/SEC[sec].per)}
@@ -301,6 +303,7 @@ function drawQ(){
     h+='<div class="big" style="font-size:1.35rem">'+esc(q.it.q)+'</div></div>'+
        '<div class="row2"><button class="btn" data-act="say" data-ok="1">我說得出來</button><button class="btn ghost" data-act="say" data-ok="0">再練練</button></div>';
   }
+  h+='<div class="life" style="margin-top:10px"><button class="chip" data-act="speak">🔊 朗讀題目</button><span class="hint" style="font-size:.8rem">朗讀是國語發音，僅供參考；客語發音請到<a href="https://jh-learn.web.app/hakka-sx/" target="_blank" rel="noopener">客語四縣腔教室</a></span></div>';
   h+='<div id="fb"></div>';
   app.innerHTML=h;R.done=false;
 }
@@ -404,6 +407,7 @@ app.addEventListener("click",function(e){
   else if(a==="say")sayAnswer(b.getAttribute("data-ok")==="1",b);
   else if(a==="next")nextQ();
   else if(a==="zh"){document.getElementById("zh").innerHTML='<div class="line">'+esc(R.qs[R.n].it.z)+'</div>'}
+  else if(a==="speak"){speakCurrent()}
   else if(a==="hint"){
     if(R.done||R.hint<1)return;
     var q=R.qs[R.n],btns=document.querySelectorAll(".opt"),cand=[];
