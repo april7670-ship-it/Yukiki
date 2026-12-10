@@ -1,0 +1,1249 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Yuki 果果英檢園</title>
+<meta name="claude:search" content="A cute English-practice game for adult-level elementary (GEPT) reading and writing. Answer vocabulary, cloze, reading and sentence-building questions to feed a hungry monster, hatch fruit-baby eggs, dress up a doll named Yuki, decorate a pet room and open weekly mystery boxes. Pastel storybook look, similar to a pet-raising or Tamagotchi-style quiz game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout concept: a storybook island map. Yuki (綺) and her fruit babies feed the Hungry Monster by answering English questions. */
+:root{
+  --bg:#fff3f0; --surface:#ffffff; --surface-2:#fff8f6; --ink:#3a2330; --ink-2:#7a5a68; --line:#f1d3d3;
+  --accent:#d6457a; --on-accent:#ffffff;
+  --good:#1b8048; --good-bg:#dff5e6; --bad:#b5382b; --bad-bg:#ffe6e0;
+  --star:#f2a900; --star-off:#ecd8d8; --coin:#f2b61f; --coin-edge:#b7830a; --heart:#e5484d; --heart-off:#ecd2d4;
+  --z1:#1f7fa0; --z2:#c4411f; --z3:#3d8a2c; --z4:#7a5ab0; --z5:#c0407f; --on-z:#ffffff;
+  --thumb:#f3d9dd; --room-wall:#ffe3ea; --room-floor:#ecc79f;
+  --font-display:'Fredoka','Noto Sans TC',system-ui,sans-serif;
+  --font-body:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#241820; --surface:#33222c; --surface-2:#3b2a34; --ink:#fbeaf0; --ink-2:#cfaebb; --line:#573a49;
+    --accent:#ff8fb8; --on-accent:#35101f;
+    --good:#7ad9a1; --good-bg:#1b4129; --bad:#ffa18f; --bad-bg:#50241b;
+    --star:#ffc83d; --star-off:#58404c; --heart:#ff7a80; --heart-off:#5a3c45;
+    --z1:#62c4e4; --z2:#ff8a65; --z3:#8fd16f; --z4:#b79af0; --z5:#f08fbd; --on-z:#241820;
+    --thumb:#5a4350; --room-wall:#4a3040; --room-floor:#6b4f3a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#241820; --surface:#33222c; --surface-2:#3b2a34; --ink:#fbeaf0; --ink-2:#cfaebb; --line:#573a49;
+  --accent:#ff8fb8; --on-accent:#35101f;
+  --good:#7ad9a1; --good-bg:#1b4129; --bad:#ffa18f; --bad-bg:#50241b;
+  --star:#ffc83d; --star-off:#58404c; --heart:#ff7a80; --heart-off:#5a3c45;
+  --z1:#62c4e4; --z2:#ff8a65; --z3:#8fd16f; --z4:#b79af0; --z5:#f08fbd; --on-z:#241820;
+  --thumb:#5a4350; --room-wall:#4a3040; --room-floor:#6b4f3a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+#app{max-width:720px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.25;text-wrap:balance;margin:0}
+.coin{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--coin);border:2px solid var(--coin-edge);vertical-align:-2px;margin-right:4px}
+
+/* home */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.hero h1{font-size:2rem;font-weight:700}
+.hero p{margin:4px 0 0;color:var(--ink-2)}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.total{display:flex;align-items:center;gap:6px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-family:var(--font-display);font-weight:600}
+.total svg{width:22px;height:22px}
+.me{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:14px;margin-bottom:14px}
+.stage{display:flex;align-items:flex-end;justify-content:center;gap:6px;background:var(--surface-2);border:2px solid var(--line);border-radius:20px;padding:12px 12px 8px;flex:none}
+.portrait{flex:none;width:min(150px,38vw);text-align:center}
+.portrait img{width:100%;height:auto;display:block;border-radius:22px;border:3px solid var(--line)}
+.portrait b{display:block;font-family:var(--font-display);color:var(--accent);margin-top:4px}
+.cheer{width:96px;height:96px;object-fit:cover;border-radius:50%;border:3px solid var(--line);display:block;margin:0 auto 6px}
+.w{background:none;border:0;border-bottom:2px dotted var(--zc);padding:0 1px;margin:0;font:inherit;color:inherit;cursor:pointer;line-height:inherit}
+.w.sel{background:var(--zc);color:var(--on-z);border-radius:6px;border-bottom-color:transparent;padding:0 5px}
+.wcard{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px 14px;background:var(--surface);border:2px solid var(--zc);border-radius:14px;min-height:52px}
+.wcard strong{font-family:var(--font-display);font-size:1.25rem}
+.wcard .hintw{color:var(--ink-2);font-size:.95rem}
+.wcard .speak{margin:0}
+.shop-stage{gap:12px;flex-wrap:wrap}
+.yuki canvas,.yuki svg{position:absolute;inset:0;width:100%;height:100%}
+.swatch{position:relative}
+.swatch .orig{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:.75rem;color:var(--ink-2)}
+.stage-av{text-align:center}
+.stage-av b{display:block;font-family:var(--font-display);font-size:.95rem;color:var(--accent)}
+.avatar{width:min(130px,34vw);height:auto;display:block}
+.team{display:flex;flex-direction:column;gap:2px;align-self:flex-end;margin-bottom:22px}
+.team .petsvg{width:min(56px,15vw);border-radius:12px}
+.petsvg{display:block;height:auto;border-radius:14px}
+.me-info{flex:1;min-width:210px;display:grid;gap:8px}
+.me-info h2{font-size:1.25rem}
+.me-info p{margin:0;color:var(--ink-2);font-size:.95rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{min-height:46px;padding:6px 18px;border-radius:999px;border:2px solid var(--accent);background:var(--surface);font-family:var(--font-display);font-weight:600;color:var(--accent)}
+.pill.solid{background:var(--accent);color:var(--on-accent)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:14px}
+.sw{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:8px 14px}
+.sw .knob{flex:none;width:44px;height:26px;border-radius:999px;background:var(--star-off);position:relative;transition:background .15s}
+.sw .knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked="true"] .knob{background:var(--accent)}
+.sw[aria-checked="true"] .knob::after{transform:translateX(18px)}
+.sw span.t{font-size:.92rem;line-height:1.35}
+.sw span.t b{display:block;font-family:var(--font-display);font-size:1rem}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.zone{display:flex;flex-direction:column;gap:10px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:16px;min-width:0;transition:transform .12s ease,border-color .12s ease}
+.zone:not(:disabled):hover{transform:translateY(-2px);border-color:var(--zc)}
+.zone:disabled{opacity:.6;cursor:default}
+.zone-head{display:flex;gap:12px;align-items:center}
+.glyph{flex:none;width:58px;height:58px;border-radius:50%;background:var(--zc);color:var(--on-z);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:1.3rem}
+.zone h2{font-size:1.25rem}
+.zone .en{font-family:var(--font-display);font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.zone p{margin:0;color:var(--ink-2);font-size:.95rem}
+.zone-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.go{font-family:var(--font-display);font-weight:600;color:var(--zc)}
+.stars{display:inline-flex;gap:2px}
+.stars svg{width:22px;height:22px}
+.note{margin-top:22px;color:var(--ink-2);font-size:.88rem}
+
+/* quiz */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ghost{background:none;border:2px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;white-space:nowrap}
+.progress{flex:1;min-width:0}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--zc);border-radius:999px;transition:width .25s ease}
+.pmeta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-2);margin-top:4px;font-family:var(--font-display)}
+.battle{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:8px 12px;margin-bottom:12px}
+.boss{flex:none;width:58px}
+.monster{width:100%;height:auto;display:block;transition:transform .25s}
+.boss.hit .monster{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px) rotate(-6deg)}75%{transform:translateX(6px) rotate(6deg)}}
+.bb{flex:1;min-width:0;display:grid;gap:4px}
+.hp{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.hp i{display:block;height:100%;background:#8e6bbf;border-radius:999px;transition:width .3s}
+.hpl{font-size:.82rem;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;font-family:var(--font-display)}
+.hearts{display:flex;gap:2px;flex-wrap:wrap}
+.hearts svg{width:22px;height:22px}
+.combo{flex:none;font-family:var(--font-display);font-weight:700;color:var(--zc);font-size:1.05rem;min-width:3.2em;text-align:center}
+.qtime{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.qtime i{display:block;height:100%;width:100%;background:var(--heart)}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:18px}
+.passage{background:var(--surface-2);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.passage h3{font-size:1rem;color:var(--zc);margin-bottom:6px}
+.passage p{margin:0 0 8px;font-size:1.05rem;line-height:1.8;max-width:65ch}
+.q{font-size:1.4rem;font-weight:600;margin-bottom:12px;max-width:34ch}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--zc);margin:0 .15em;vertical-align:baseline}
+.speak{display:inline-flex;align-items:center;gap:6px;margin:0 8px 12px 0;background:var(--surface);border:2px solid var(--zc);color:var(--zc);border-radius:999px;padding:4px 14px;min-height:44px;font-family:var(--font-display);font-weight:600;font-size:.95rem}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:58px;padding:10px 14px;background:var(--surface);border:2px solid var(--line);border-radius:18px;font-size:1.1rem;min-width:0;overflow-wrap:anywhere}
+.opt:not(:disabled):hover{border-color:var(--zc)}
+.opt .k{flex:none;width:34px;height:34px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line);display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:.95rem}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.right .k{background:var(--good);border-color:var(--good);color:var(--surface)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.fb{margin-top:16px;border-radius:18px;padding:14px 16px}
+.fb.ok{background:var(--good-bg);border:2px solid var(--good)}
+.fb.no{background:var(--bad-bg);border:2px solid var(--bad)}
+.fb b.h{font-family:var(--font-display);font-size:1.15rem}
+.fb p{margin:6px 0 0}
+.fb .gain{font-family:var(--font-display);font-weight:600}
+.fb ul.why{margin:4px 0 0;padding-left:1.2em}
+.fb ul.why li{margin:2px 0}
+.det{margin-top:8px}
+.det summary{cursor:pointer;font-weight:600;min-height:36px}
+.next{display:block;width:100%;margin-top:14px;min-height:56px;border:0;border-radius:18px;background:var(--zc);color:var(--on-z);font-family:var(--font-display);font-weight:600;font-size:1.15rem}
+.next:disabled{opacity:.45;cursor:not-allowed}
+.secondary{display:block;width:100%;margin-top:10px;min-height:50px;border:2px solid var(--line);border-radius:18px;background:none}
+
+/* sentences */
+.zh{font-size:1.2rem;margin:0 0 10px}
+.tipline{font-size:.92rem;color:var(--ink-2);margin:0 0 10px}
+.slots{min-height:68px;display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:18px;background:var(--surface-2);margin-bottom:12px;align-content:flex-start}
+.slots .hint{color:var(--ink-2);font-size:.92rem;align-self:center}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:48px;padding:6px 14px;border-radius:14px;border:2px solid var(--zc);background:var(--surface);font-family:var(--font-display);font-size:1.15rem;font-weight:500}
+.chip.placed{background:var(--zc);color:var(--on-z)}
+.chip.placed::after{content:" ×";opacity:.8}
+.chip:disabled{cursor:default}
+.chip:disabled.placed::after{content:""}
+.slots.right{border-color:var(--good);background:var(--good-bg)}
+.slots.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tools .secondary{margin:0;flex:1;min-width:130px}
+.spell-sentence{font-size:1.3rem;font-family:var(--font-display);margin:0 0 6px}
+.spell-hint{color:var(--ink-2);font-size:.92rem;margin:0 0 12px}
+.field{width:100%;min-height:58px;border-radius:18px;border:2px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;font-family:var(--font-display);font-size:1.4rem;letter-spacing:.08em}
+.field.right{border-color:var(--good);background:var(--good-bg)}
+.field.wrong{border-color:var(--bad);background:var(--bad-bg)}
+
+/* result */
+.result{text-align:center}
+.result h2{font-size:1.7rem;margin:6px 0}
+.result .stars svg{width:48px;height:48px}
+.result .stars{gap:6px;margin:8px 0}
+.score{font-family:var(--font-display);font-size:1.1rem;color:var(--ink-2)}
+.earn{margin:14px auto 0;max-width:360px;text-align:left;background:var(--surface-2);border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-family:var(--font-display)}
+.earn div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.earn .sum{border-top:2px solid var(--line);margin-top:4px;padding-top:6px;font-weight:700}
+.chest{display:block;margin:16px auto 0;background:none;border:0;padding:4px}
+.chest svg{width:110px;height:auto;display:block;margin:0 auto}
+.chest b{display:block;font-family:var(--font-display);color:var(--accent);margin-top:2px}
+.review{text-align:left;margin-top:20px}
+.review h3{font-size:1.05rem;margin-bottom:8px}
+.review ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.review li{background:var(--surface-2);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.95rem;overflow-wrap:anywhere}
+.review li strong{color:var(--good)}
+
+/* shop & friends */
+.view-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.view-top h2{font-size:1.4rem;flex:1;min-width:120px}
+.msg{margin:0 0 12px;padding:8px 14px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line);font-weight:500}
+.shop-stage{display:flex;justify-content:center;margin-bottom:14px}
+.shop-stage .stage{padding-top:14px}
+.shop-stage .avatar{width:min(170px,44vw)}
+.shop-stage .team .petsvg{width:min(64px,17vw)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.tab{flex:none;min-height:46px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.item{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:10px;min-width:0}
+.item.on{border-color:var(--accent)}
+.thumb{width:100%;height:96px;border-radius:14px;background:var(--thumb);display:block}
+.swatch{width:100%;height:96px;border-radius:14px;display:grid;place-items:center;background:var(--thumb)}
+.swatch i{width:54px;height:54px;border-radius:50%;border:3px solid rgba(0,0,0,.18)}
+.item h3{font-size:.98rem;font-weight:600}
+.act{min-height:46px;border-radius:14px;border:2px solid var(--accent);background:var(--surface);font-family:var(--font-display);font-weight:600;color:var(--accent);margin-top:auto}
+.act.solid{background:var(--accent);color:var(--on-accent)}
+.act.buy{border-color:var(--coin-edge);color:var(--ink)}
+.act:disabled{opacity:.6;cursor:default}
+.act[aria-disabled="true"]{opacity:.55}
+.pets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.pet{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:12px;min-width:0}
+.pet.on{border-color:var(--accent)}
+.pet .petsvg{width:min(130px,100%);margin:0 auto;border-radius:18px}
+.pet h3{font-size:1.1rem}
+.pet p{margin:0;color:var(--ink-2);font-size:.92rem}
+.perk{color:var(--ink);font-weight:500}
+
+/* v7: Yuki 造型、果果蛋、小窩、盲盒、圖鑑 */
+.ystage{height:min(270px,64vw);display:flex;align-items:flex-end;justify-content:center}
+.ylook{height:100%;width:auto;display:block}
+.yuki{position:relative;height:100%;aspect-ratio:520/547}
+.shop-stage .ystage{height:min(320px,72vw)}
+.avc{position:relative;overflow:hidden;border-radius:50%;border:3px solid var(--line);background:var(--surface-2);flex:none}
+.avc.s1{width:60px;height:60px}
+.avc.s2{width:96px;height:96px;margin:0 auto 6px}
+.avc img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block}
+.avc canvas{position:absolute;width:190%;height:auto;left:-72%;top:-16%}
+.lookthumb,.thumbcv{width:100%;height:120px;object-fit:contain;background:var(--thumb);border-radius:14px;display:block}
+.boss.hit .monster{animation:munch .45s}
+@keyframes munch{0%,100%{transform:scale(1)}40%{transform:scale(1.14,.9)}70%{transform:scale(.94,1.08)}}
+.navs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.navb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:64px;padding:10px 14px;background:var(--surface);border:2px solid var(--line);border-radius:18px}
+.navb b{font-family:var(--font-display);font-size:1.05rem}
+.navb span{font-size:.88rem;color:var(--ink-2)}
+.navb:hover{border-color:var(--accent)}
+.egg-card{display:flex;gap:16px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:12px 16px;margin-bottom:14px}
+.eggbox{flex:none;width:64px}
+.eggsvg{width:100%;height:auto;display:block}
+.eggsvg.wob{animation:wob 1.1s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.egg-info h2{font-size:1.15rem}
+.egg-info p{margin:4px 0 0;color:var(--ink-2);font-size:.92rem}
+.heat{display:inline-flex;gap:6px;margin-top:6px}
+.hd{width:16px;height:16px;border-radius:50%;background:var(--star-off);display:block}
+.hd.on{background:#ff8a3d;box-shadow:0 0 0 3px rgba(255,138,61,.28)}
+.hatch{display:flex;gap:12px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:2px solid var(--accent)}
+.hatch .hv{flex:none;width:64px}
+.hatch .petsvg{width:100%}
+.roomwrap{border:3px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:12px}
+.roomsvg{display:block;width:100%;height:auto}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.pet.locked .petsvg,.dexc.locked .petsvg{filter:brightness(0);opacity:.15}
+.dexc.locked img,.dexc.locked canvas{filter:brightness(0);opacity:.15}
+.pet .petsvg{width:min(120px,100%);margin:0 auto}
+.sec{font-size:1.1rem;margin:18px 0 8px}
+.dexsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.dexsum div{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column}
+.dexsum b{font-family:var(--font-display);font-size:1.3rem;color:var(--accent)}
+.dexsum span{font-size:.85rem;color:var(--ink-2)}
+.dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.dexc{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:8px;min-width:0}
+.dexc .petsvg{width:72px}
+.dexc b{font-size:.88rem;line-height:1.3}
+.dexc span{font-size:.78rem;color:var(--ink-2)}
+.boxcard{display:flex;gap:16px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:24px;padding:14px 16px;margin-bottom:12px;flex-wrap:wrap}
+.giftsvg{width:96px;height:auto;flex:none}
+.bx{flex:1;min-width:200px}
+.bx h3{font-size:1rem;color:var(--ink-2)}
+.bigstars{display:flex;align-items:center;gap:6px;font-family:var(--font-display);font-size:2rem;line-height:1.2}
+.bigstars svg{width:32px;height:32px}
+.tierbar{position:relative;height:14px;border-radius:999px;background:var(--line);margin:10px 0 6px;overflow:visible}
+.tierbar i{display:block;height:100%;border-radius:999px;background:var(--star)}
+.tierbar u{position:absolute;top:-4px;width:3px;height:22px;background:var(--ink-2);border-radius:2px;opacity:.6}
+.tierlab{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8rem;color:var(--ink-2)}
+.tierlab .got{color:var(--good);font-weight:700}
+.boxold{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:8px 14px;border-radius:14px;background:var(--surface-2);border:2px solid var(--line)}
+.boxold .act{margin:0;padding:0 18px}
+.reveal{margin-top:14px;padding:14px 16px;border-radius:20px;background:var(--surface);border:3px solid var(--accent);text-align:center}
+.reveal h3{font-size:1.3rem;color:var(--accent)}
+.reveal p{margin:6px 0}
+.reveal .gain{font-family:var(--font-display);font-weight:600}
+.slips{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.slips li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:8px 14px}
+.slips li span{font-size:.82rem;color:var(--ink-2)}
+.slips .act{margin:0;padding:0 14px;min-height:42px}
+.props ul{margin:6px 0 0;padding-left:1.2em}
+.props li{margin:4px 0}
+.tabs{scrollbar-width:thin}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="app"></div>
+
+<script>
+(function(){
+var app=document.getElementById('app');
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+
+/* ================= 朗讀（使用裝置內建的英文語音） ================= */
+function say(t){
+  try{
+    if(!('speechSynthesis' in window)||!t)return;
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;
+    var vs=speechSynthesis.getVoices(),v=vs.filter(function(x){return /^en[-_]US/i.test(x.lang)})[0]||vs.filter(function(x){return /^en/i.test(x.lang)})[0];
+    if(v)u.voice=v;speechSynthesis.speak(u);
+  }catch(e){}
+}
+var CAN_SPEAK='speechSynthesis' in window;
+function spkBtn(text,label){return CAN_SPEAK?'<button class="speak" data-act="say" data-t="'+esc(text)+'">▶ '+label+'</button>':'';}
+
+/* ================= 題庫：全民英檢初級（成人版）程度，自編練習題 ================= */
+var ZONES=[
+  {id:'vocab',name:'單字海灘',en:'Word Beach',desc:'初級常用單字：選出中文意思，可以聽發音，還有生活例句。',glyph:'Aa',c:'var(--z1)'},
+  {id:'cloze',name:'克漏字森林',en:'Cloze Forest',desc:'初級文法與慣用語：選出最適合填進空格的字。',glyph:'___',c:'var(--z3)'},
+  {id:'read',name:'閱讀小屋',en:'Reading Hut',desc:'公告、信件、廣告與短文，每回 2 篇、共 6 題，點單字查中文。',glyph:'Rd',c:'var(--z2)'},
+  {id:'write',name:'寫作工坊',en:'Writing Workshop',desc:'句子重組與單字拼寫，還能聽整句的聲音。',glyph:'Wr',c:'var(--z4)'},
+  {id:'review',name:'錯題複習站',en:'Review Station',desc:'把答錯的題目再挑戰一次，答對就從錯題本移除。',glyph:'Rv',c:'var(--z5)'}
+];
+var VOCAB=[
+  ['appointment','預約；約診','I have a dentist appointment at three.','我三點有牙醫的預約。'],
+  ['borrow','借（入）','Can I borrow your pen?','我可以跟你借筆嗎？'],
+  ['cheap','便宜的','This bag is cheap, so I bought two.','這個包包很便宜，所以我買了兩個。'],
+  ['delicious','美味的','The soup is really delicious.','這碗湯真的很好喝。'],
+  ['dangerous','危險的','It is dangerous to swim here.','在這裡游泳很危險。'],
+  ['exercise','運動','I exercise three times a week.','我每週運動三次。'],
+  ['receipt','收據','Please keep the receipt.','請保留收據。'],
+  ['luggage','行李','My luggage is very heavy.','我的行李很重。'],
+  ['passport','護照','You need a passport to travel abroad.','出國旅行需要護照。'],
+  ['invite','邀請','I want to invite you to my party.','我想邀請你來我的派對。'],
+  ['crowded','擁擠的','The MRT is always crowded in the morning.','捷運早上總是很擁擠。'],
+  ['deliver','遞送；配送','They deliver food to your home.','他們會把食物送到你家。'],
+  ['exchange','交換；兌換','You can exchange it for a bigger size.','你可以換成大一點的尺寸。'],
+  ['headache','頭痛','I have a headache, so I need to rest.','我頭痛，所以需要休息。'],
+  ['improve','改善；進步','I want to improve my English.','我想要加強我的英文。'],
+  ['neighbor','鄰居','Our neighbor is very friendly.','我們的鄰居非常友善。'],
+  ['order','點（餐）；訂購','Are you ready to order?','您準備好要點餐了嗎？'],
+  ['repair','修理','Can you repair my bike?','你可以修我的腳踏車嗎？'],
+  ['schedule','時間表；行程','My schedule is full this week.','我這週的行程排滿了。'],
+  ['customer','顧客','The customer wants to talk to the manager.','這位顧客想和經理談談。'],
+  ['discount','折扣','Students get a 10% discount.','學生可以打九折。'],
+  ['ticket','票','I bought two tickets for the concert.','我買了兩張演唱會的票。'],
+  ['reply','回覆','Please reply to my email soon.','請盡快回覆我的電子郵件。'],
+  ['prepare','準備','I need to prepare for the test.','我需要準備考試。'],
+  ['forecast','預報','The weather forecast says it will rain.','氣象預報說會下雨。'],
+  ['elevator','電梯','The elevator is on your left.','電梯在你的左邊。'],
+  ['delay','延誤；延後','The flight has a two-hour delay.','這班飛機延誤兩小時。'],
+  ['recipe','食譜','Can you give me the recipe for this cake?','你可以給我這個蛋糕的食譜嗎？'],
+  ['introduce','介紹','Let me introduce my friend to you.','讓我把我的朋友介紹給你。'],
+  ['manager','經理；主管','The manager is in a meeting now.','經理現在正在開會。']
+];
+/* [句子, 中文, 正確答案, 為什麼對, [[錯誤選項, 為什麼錯], ...]] */
+var CLOZE=[
+  ['I have lived in Taipei ____ 2015.','我從 2015 年起就住在台北。','since','「從某個時間點開始」用 since，後面接年份或時間點。',[['for','for 後面要接一段時間，例如 for five years。'],['during','during 是「在……期間」，不能表示「從那時起」。']]],
+  ['If it rains tomorrow, we ____ stay at home.','如果明天下雨，我們就待在家裡。','will','If 引導的條件句，主要子句用 will ＋ 原形動詞表示未來。',[['would','would 是假設或過去的語氣，這句是真的可能發生的未來情況。'],['are','are 後面不能直接接原形動詞 stay。']]],
+  ['She is good ____ playing the piano.','她很會彈鋼琴。','at','be good at ＋ 名詞／動名詞，表示「擅長……」。',[['on','be good on 不是這個意思的慣用語。'],['for','be good for 是「對……有益」，意思不同。']]],
+  ['He asked me ____ I was free on Sunday.','他問我星期天有沒有空。','if','間接問句（問 yes/no 的問題）用 if 或 whether，意思是「是否」。',[['that','that 引導一般的陳述句，不是「是否」。'],['what','what 是「什麼」，後面要缺少名詞，這句不通順。']]],
+  ['The movie was so boring that I almost fell ____.','這部電影太無聊了，我差點睡著。','asleep','fall asleep 是「睡著」，asleep 是形容詞。',[['sleep','sleep 是動詞或名詞，fall 後面要接形容詞 asleep。'],['sleeping','fall sleeping 不是正確的說法，要說 fall asleep。']]],
+  ['My parents ____ to Japan last summer.','我父母去年夏天去了日本。','went','last summer 是過去的時間，動詞用過去式 went。',[['go','go 是現在式，和 last summer 不符。'],['gone','gone 是過去分詞，前面需要 have／has 才能使用。']]],
+  ['How ____ does it take to get to the airport?','到機場要花多久時間？','long','問「花多久時間」用 How long。',[['much','How much 是問價錢或不可數名詞的量。'],['many','How many 後面要接可數名詞的複數。']]],
+  ['You should drink more water. It is ____ for your health.','你應該多喝水，這對你的健康有好處。','good','be good for 表示「對……有益」，good 是形容詞。',[['well','well 是副詞，放在 is 後面不通順。'],['nice','nice 是「好的、親切的」，but be nice for health 不是慣用說法。']]],
+  ['I cannot find my keys. Have you ____ them?','我找不到我的鑰匙，你有看到嗎？','seen','Have you ＋ 過去分詞，see 的過去分詞是 seen。',[['saw','saw 是過去式，不能放在 have 後面。'],['see','have 後面要接過去分詞，不是原形。']]],
+  ['This bag is ____ than that one.','這個包包比那個便宜。','cheaper','句中有 than，要用比較級 cheaper。',[['cheap','cheap 是原級，和 than 不能一起用。'],['cheapest','cheapest 是最高級，要搭配 the，而且不會用 than。']]],
+  ['She is the ____ girl in our class.','她是我們班最高的女生。','tallest','有 the 和 in our class，表示範圍中的第一名，要用最高級 tallest。',[['taller','taller 是比較級，通常搭配 than。'],['tall','tall 是原級，不能表示「最」。']]],
+  ['Would you like ____ coffee?','你要不要喝一點咖啡？','some','提出邀請或請求時，肯定語氣用 some，即使是問句。',[['any','any 多用在一般疑問句或否定句，邀請別人時習慣用 some。'],['a few','a few 後面接可數名詞，coffee 是不可數名詞。']]],
+  ['The meeting starts ____ 9:30 a.m.','會議在早上九點半開始。','at','幾點幾分用 at。',[['in','in 用在月份、年份或 in the morning。'],['on','on 用在星期幾或日期。']]],
+  ['I am looking forward ____ you.','我期待見到你。','to seeing','look forward to 的 to 是介系詞，後面接名詞或動名詞（Ving）。',[['to see','這裡的 to 是介系詞，後面不能接原形動詞。'],['seeing','缺少介系詞 to，look forward to seeing 才完整。']]],
+  ['Excuse me, ____ I use your phone?','不好意思，我可以借用你的電話嗎？','may','禮貌地請求許可用 May I ...?',[['must','must 是「必須」，語氣太強，不是請求許可。'],['should','should 是「應該」，用來給建議。']]],
+  ['He was ____ tired that he went to bed early.','他累到很早就上床睡覺了。','so','so ＋ 形容詞 ＋ that ……，表示「如此……以致於……」。',[['such','such 後面要接名詞（such a tired man），不能直接接形容詞。'],['very','very 不能和 that 連用來表示結果。']]],
+  ['There is not ____ milk in the fridge.','冰箱裡沒有牛奶了。','any','否定句中用 any，milk 是不可數名詞。',[['some','some 通常用在肯定句。'],['many','many 後面要接可數名詞複數。']]],
+  ['Please turn ____ the TV. I am trying to sleep.','請把電視關掉，我想睡覺。','off','turn off 是「關掉」。',[['on','turn on 是「打開」，意思相反。'],['up','turn up 是「調大聲」，不是關掉。']]],
+  ['My brother is interested ____ music.','我弟弟對音樂有興趣。','in','be interested in 是固定搭配，表示「對……有興趣」。',[['at','be good at 才用 at，這裡不通。'],['of','be interested of 不是正確的搭配。']]],
+  ['The book ____ by many people last year.','這本書去年有很多人閱讀。','was read','書是「被讀」，用被動語態 was ＋ 過去分詞。',[['read','read 是主動語態，書不會自己去讀。'],['is read','is 是現在式，和 last year 不符。']]],
+  ['Do you know where ____?','你知道他住哪裡嗎？','he lives','間接問句中，疑問詞後面用「主詞＋動詞」，不用倒裝。',[['does he live','間接問句不用倒裝，不需要助動詞 does。'],['lives he','主詞和動詞順序顛倒了。']]],
+  ['I would like to ____ a table for two at seven.','我想訂七點兩個人的位子。','book','book a table 是「訂位」。',[['take','take a table 不是訂位的意思。'],['hold','hold a table 是「抓住桌子」，不是預訂。']]],
+  ['She has been waiting ____ an hour.','她已經等了一個小時了。','for','for 後面接一段時間（an hour）。',[['since','since 後面要接時間點，例如 since 3 p.m.。'],['at','at 用在時間點，不用來表示一段時間。']]],
+  ['Neither of the shirts ____ my size.','這兩件襯衫都不是我的尺寸。','is','Neither of ... 當主詞時，動詞通常用單數 is。',[['are','Neither 是單數概念，口語雖常見，但初級測驗以 is 為標準答案。'],['were','were 是過去式，這句是現在的情況。']]]
+];
+var PASSAGES=[
+  {title:'Library Notice',text:"Notice to all members: The City Library will be closed on Monday, October 9, because of a national holiday. From October 10, the library will open one hour earlier, at 8:00 a.m., and close at 9:00 p.m. every weekday. You can still return books at the box outside the front door. If you want to borrow more than five books, please ask the staff at the front desk.",
+   zh:'各位會員請注意：市立圖書館將於 10 月 9 日（星期一）因國定假日休館。從 10 月 10 日起，圖書館平日提早一小時，於早上 8 點開館，晚上 9 點閉館。您仍可將書投入大門外的還書箱。如果您想借超過五本書，請洽櫃檯人員。',
+   qs:[['Why will the library be closed on October 9?','圖書館 10 月 9 日為什麼休館？','It is a national holiday.',['The staff are on a trip.','The building is being repaired.','There is a book sale.'],'文中說 because of a national holiday，因為國定假日。'],
+       ['What time will the library open from October 10?','從 10 月 10 日起，圖書館幾點開館？','At 8:00 a.m.',['At 7:00 a.m.','At 9:00 a.m.','At 9:00 p.m.'],'文中說 open one hour earlier, at 8:00 a.m.，也就是早上八點。'],
+       ['What should a member do to borrow more than five books?','會員想借超過五本書要怎麼做？','Ask the staff at the front desk.',['Use the box outside the door.','Come back on Monday.','Pay extra money.'],'文中說 please ask the staff at the front desk，要詢問櫃檯人員。']]},
+  {title:'An Email from the Office',text:"Hi everyone, The weekly meeting will be moved from Tuesday morning to Wednesday at 2:30 p.m. because our manager, Mr. Lee, has to visit a customer in Taichung. Please send me your sales reports by Tuesday evening. We will also talk about the new year party. If you cannot come to the meeting, please let me know as soon as possible. Thanks, Grace",
+   zh:'大家好，每週例會將從星期二早上改到星期三下午 2:30，因為我們的經理李先生必須到台中拜訪客戶。請在星期二晚上前把業績報告寄給我。我們也會討論新年派對。如果你無法出席會議，請盡快告訴我。謝謝，葛蕾絲',
+   qs:[['Why is the meeting moved?','會議為什麼改時間？','Mr. Lee has to meet a customer.',['Grace is on vacation.','The meeting room is full.','The sales reports are not ready.'],'文中說 because our manager, Mr. Lee, has to visit a customer，因為李經理要拜訪客戶。'],
+       ['When should the workers send their sales reports?','員工應該什麼時候寄出業績報告？','By Tuesday evening.',['On Wednesday at 2:30.','Before Monday morning.','After the meeting.'],'文中說 send me your sales reports by Tuesday evening，星期二晚上以前。'],
+       ['What should a person do if he cannot come to the meeting?','如果有人不能來開會，該怎麼做？','Tell Grace as soon as possible.',['Send a report to Mr. Lee.','Visit a customer.','Move the meeting again.'],'文中說 please let me know as soon as possible，要盡快告訴寄信的人 Grace。']]},
+  {title:'Sunny Fitness Club',text:"Join Sunny Fitness Club this month and get 20% off the yearly fee! Our club has a swimming pool, a yoga room, and more than fifty machines. Classes start at 7:00 a.m. and the last class ends at 9:30 p.m. New members can try one yoga class for free. The offer ends on June 30, so call us today at 2345-6789.",
+   zh:'這個月加入陽光健身俱樂部，年費享八折優惠！我們有游泳池、瑜珈教室，以及五十多台器材。課程早上 7 點開始，最後一堂課晚上 9:30 結束。新會員可以免費體驗一堂瑜珈課。優惠到 6 月 30 日截止，今天就打電話 2345-6789 給我們。',
+   qs:[['How can new members save money?','新會員要怎麼省錢？','They can get 20% off the yearly fee.',['They can swim for free all year.','They can bring a friend for free.','They can buy machines at a low price.'],'文中說 get 20% off the yearly fee，年費打八折。'],
+       ['What can new members do for free?','新會員可以免費做什麼？','Try one yoga class.',['Use the pool all year.','Have a free coffee.','Join a night class every day.'],'文中說 New members can try one yoga class for free。'],
+       ['What is true about the club?','關於這間俱樂部，下列何者正確？','It has classes in the evening.',['It is open only in the morning.','It has no swimming pool.','It has fewer than ten machines.'],'文中說最後一堂課到晚上 9:30 結束，所以晚上也有課。']]},
+  {title:'A Busy Morning',text:"Mark usually takes the MRT to work, but this morning the train was late because of a problem with the signal. He waited for twenty minutes on the crowded platform, so he decided to take a taxi. The traffic was terrible, and he arrived at the office at 9:20, twenty minutes late. His boss was not angry, but Mark felt very sorry. Tomorrow he will leave home earlier.",
+   zh:'馬克通常搭捷運上班，但今天早上因為號誌故障，列車誤點。他在擁擠的月台上等了二十分鐘，所以決定改搭計程車。交通狀況很糟，他九點二十分才抵達公司，遲到了二十分鐘。老闆沒有生氣，但馬克覺得很抱歉。明天他會早一點出門。',
+   qs:[['Why did Mark take a taxi?','馬克為什麼搭計程車？','He waited too long for the train.',['He lives near the office.','His boss told him to.','The MRT does not run today.'],'文中說他在月台等了二十分鐘，so he decided to take a taxi，所以才改搭計程車。'],
+       ['What time does Mark usually start work?','馬克通常幾點上班？','At 9:00.',['At 8:20.','At 9:20.','At 10:00.'],'他九點二十分到公司，遲到二十分鐘，所以上班時間是九點。'],
+       ['What will Mark do tomorrow?','馬克明天會怎麼做？','Leave home earlier.',['Take a taxi again.','Ask for a day off.','Wait for his boss.'],'文中最後說 Tomorrow he will leave home earlier。']]},
+  {title:'Apartment for Rent',text:"Two-bedroom apartment for rent near Central Park. It is on the fifth floor, and there is an elevator in the building. The apartment has a big kitchen, a small balcony, and new furniture. The monthly rent is $15,000, and the water bill is included. Pets are not allowed. If you are interested, please send a message to Ms. Chen before May 20.",
+   zh:'中央公園附近兩房公寓出租。位於五樓，大樓有電梯。公寓有大廚房、小陽台和全新家具。每月租金 15,000 元，水費包含在內。不可養寵物。有興趣者請在 5 月 20 日前傳訊息給陳小姐。',
+   qs:[['What is included in the monthly rent?','每月租金包含什麼？','The water bill.',['The gas bill.','The internet fee.','The parking fee.'],'文中說 the water bill is included，水費包含在內。'],
+       ['What is not allowed in the apartment?','這間公寓不能做什麼？','Keeping pets.',['Cooking in the kitchen.','Using the elevator.','Using the balcony.'],'文中說 Pets are not allowed，不可以養寵物。'],
+       ['What should interested people do?','有興趣的人該怎麼做？','Send Ms. Chen a message before May 20.',['Call Ms. Chen on May 20.','Visit the park first.','Pay $15,000 right away.'],'文中說 please send a message to Ms. Chen before May 20。']]}
+];
+var ORDER=[
+  {words:["I","have","lived","here","for","five","years."],zh:'我住在這裡五年了。',tip:'have lived（現在完成式）常搭配 for ＋ 一段時間。'},
+  {words:["Could","you","tell","me","how","to","get","to","the","station?"],zh:'你可以告訴我怎麼去車站嗎？',tip:'Could you tell me ...? 是禮貌問路的句型，how to get to ＝ 怎麼到達。'},
+  {words:["She","asked","me","to","send","her","the","report."],zh:'她要我把報告寄給她。',tip:'ask ＋ 人 ＋ to ＋ 原形動詞，表示「要某人做某事」。'},
+  {words:["The","meeting","has","been","moved","to","Friday","afternoon."],zh:'會議已經改到星期五下午了。',tip:'has been moved 是現在完成被動：會議「被」改期。'},
+  {words:["We","should","leave","early","to","avoid","the","traffic."],zh:'我們應該早點出發以避開塞車。',tip:'should ＋ 原形動詞；to avoid 表示「為了避開」。'},
+  {words:["He","is","going","to","visit","his","grandparents","this","weekend."],zh:'他這個週末要去拜訪他的祖父母。',tip:'be going to ＋ 原形動詞，表示打算要做的事。'},
+  {words:["Would","you","like","to","have","dinner","with","us","tonight?"],zh:'你今晚想和我們一起吃晚餐嗎？',tip:'Would you like to ...? 是禮貌的邀請句型。'},
+  {words:["My","sister","is","much","taller","than","I","am."],zh:'我姐姐比我高很多。',tip:'比較級 taller than；much 可以加強比較級。'},
+  {words:["Please","remember","to","turn","off","the","lights."],zh:'請記得關燈。',tip:'remember to ＋ 原形動詞，表示「記得去做」。'},
+  {words:["The","restaurant","was","so","crowded","that","we","waited","an","hour."],zh:'那間餐廳太擁擠了，我們等了一個小時。',tip:'so ＋ 形容詞 ＋ that ...，表示「太……以致於……」。'},
+  {words:["If","you","are","free,","let's","go","hiking","tomorrow."],zh:'如果你有空，我們明天去健行吧。',tip:'If 條件句，後面用 let\'s 提出建議。'},
+  {words:["I","am","sorry","for","being","late","for","class."],zh:'很抱歉上課遲到了。',tip:'be sorry for ＋ Ving，表示「為……感到抱歉」。'}
+];
+/* [句子, 答案, 單字中文, 句子中文] */
+var SPELL=[
+  ['I have a dentist ____ at three o\'clock.','appointment','預約；約診','我三點有牙醫的預約。'],
+  ['Can I ____ your umbrella? I forgot mine.','borrow','借（入）','我可以跟你借傘嗎？我忘了帶我的。'],
+  ['Please keep the ____ if you want to return it.','receipt','收據','如果你想退貨，請保留收據。'],
+  ['You need a ____ to travel abroad.','passport','護照','出國旅行需要護照。'],
+  ['Eating vegetables is good for your ____.','health','健康','吃蔬菜對你的健康有益。'],
+  ['The weather ____ says it will be sunny tomorrow.','forecast','預報','氣象預報說明天會是晴天。'],
+  ['He works as a ____ in a big hotel.','manager','經理','他在一間大飯店擔任經理。'],
+  ['This shirt is on ____. It is only $10.','sale','特價','這件襯衫特價中，只要 10 元。'],
+  ['Please ____ to my email by Friday.','reply','回覆','請在星期五前回覆我的郵件。'],
+  ['The flight was ____ because of the storm.','delayed','延誤的','因為暴風雨，班機延誤了。'],
+  ['I would like to ____ a table for two.','reserve','預訂','我想預訂兩個人的位子。'],
+  ['Our ____ lives next door and often says hello.','neighbor','鄰居','我們的鄰居住在隔壁，常常跟我們打招呼。']
+];
+
+/* 以 id 建出題目：v=單字 c=克漏字 r=閱讀 o=句子重組 s=拼字 */
+function buildMC(q,right,wrongs){var opts=shuffle([right].concat(wrongs));return {type:'mc',q:q,opts:opts,a:opts.indexOf(right)};}
+function makeItem(id){
+  var k=id.charAt(0),n=id.slice(1),it;
+  if(k==='v'){
+    var v=VOCAB[+n],pool=shuffle(VOCAB.filter(function(x,i){return i!==+n&&x[1]!==v[1]})).slice(0,3);
+    it=buildMC('「'+v[0]+'」的意思是？',v[1],pool.map(function(x){return x[1]}));
+    it.reasons={};pool.forEach(function(x){it.reasons[x[1]]='「'+x[1]+'」的英文是 '+x[0]+'，不是 '+v[0]+'。'});
+    it.exp=v[0]+' 的意思是「'+v[1]+'」。例句：'+v[2];it.zh=v[3];it.pre=v[0];it.post=v[2];it.preLabel='聽發音';it.kind='vocab';
+  }else if(k==='c'){
+    var c=CLOZE[+n];
+    it=buildMC(c[0],c[2],c[4].map(function(x){return x[0]}));
+    it.reasons={};c[4].forEach(function(x){it.reasons[x[0]]=x[1]});
+    it.exp=c[3];it.zh=c[1];it.pre=c[0].replace(/_{2,}/g,'blank');it.post=c[0].replace(/_{2,}/g,c[2]);it.preLabel='聽句子';it.kind='cloze';
+  }else if(k==='r'){
+    var p=n.split('-'),P=PASSAGES[+p[0]],q=P.qs[+p[1]];
+    it=buildMC(q[0],q[2],q[3]);it.reasons={};q[3].forEach(function(w){it.reasons[w]='文章裡沒有這樣說，要回去找關鍵句。'});
+    it.exp=q[4];it.zh=q[1];it.passage=P;it.pre=q[0];it.post=q[2];it.preLabel='聽問題';it.kind='read';
+  }else if(k==='o'){
+    var o=ORDER[+n];
+    it={type:'order',words:o.words,zh:o.zh,tip:o.tip,pre:o.words.join(' '),post:o.words.join(' '),preLabel:'聽一聽句子',kind:'write'};
+  }else{
+    var s=SPELL[+n];
+    it={type:'spell',sentence:s[0],answer:s[1],wzh:s[2],zh:s[3],pre:s[0].replace(/_{2,}/g,'blank'),post:s[0].replace(/_{2,}/g,s[1]),preLabel:'聽句子',kind:'write'};
+  }
+  it.id=id;return it;
+}
+function ids(prefix,len){var a=[];for(var i=0;i<len;i++)a.push(prefix+i);return a;}
+function pickIds(zone){
+  if(zone==='vocab')return shuffle(ids('v',VOCAB.length)).slice(0,8);
+  if(zone==='cloze')return shuffle(ids('c',CLOZE.length)).slice(0,8);
+  if(zone==='read'){var a=[];shuffle([0,1,2,3,4,5]).slice(0,2).forEach(function(p){[0,1,2].forEach(function(q){a.push('r'+p+'-'+q)})});return a;}
+  if(zone==='write')return shuffle(shuffle(ids('o',ORDER.length)).slice(0,4).concat(shuffle(ids('s',SPELL.length)).slice(0,4)));
+  return shuffle(S.wrong).slice(0,8);
+}
+function validId(id){
+  var k=id.charAt(0),n=id.slice(1);
+  if(k==='v')return !!VOCAB[+n];if(k==='c')return !!CLOZE[+n];if(k==='o')return !!ORDER[+n];if(k==='s')return !!SPELL[+n];
+  if(k==='r'){var p=n.split('-');return !!(PASSAGES[+p[0]]&&PASSAGES[+p[0]].qs[+p[1]]);}
+  return false;
+}
+
+/* ================= Yuki 綺的衣櫥 ================= */
+var ITEMS=[],ITEM={};
+function add(id,slot,name,price,svg){var o={id:id,slot:slot,name:name,price:price,svg:svg};ITEMS.push(o);ITEM[id]=o;}
+function flowers(){var pts=[[58,58],[68,44],[84,36],[116,36],[132,44],[142,58]],cols=['#f48fb1','#ffffff','#ffd54a'],h='<path d="M52 64C66 34 134 34 148 64" fill="none" stroke="#5aa469" stroke-width="4"/>';
+  pts.forEach(function(p,i){h+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="'+cols[i%3]+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.8" fill="#e08a1e"/>';});return h;}
+
+/* 膚色、眼睛、頭髮、衣服、褲子、鞋子：Yuki 綺的這些部位會依照下面的顏色重新上色（「原本」是照片原來的顏色） */
+add('s-light','skin','原本膚色',0,'#fdd5bd');add('s-natural','skin','自然膚',0,'#f5cfa9');add('s-wheat','skin','小麥膚',0,'#e0a67a');
+add('s-tan','skin','古銅膚',0,'#c68a5c');add('s-brown','skin','深棕膚',0,'#8d5a3b');add('s-peach','skin','蜜桃膚',0,'#f8d3c4');
+add('e-brown','eyes','原本咖啡眼',0,'#7a4a2b');add('e-black','eyes','烏黑眼',0,'#2b2523');add('e-blue','eyes','天空藍眼',20,'#4b9be0');add('e-green','eyes','森林綠眼',20,'#3f9a4a');
+add('e-purple','eyes','紫水晶眼',30,'#8a5cc9');add('e-pink','eyes','粉紅寶石眼',30,'#ef6f9a');add('e-amber','eyes','琥珀金眼',30,'#d98a1f');add('e-red','eyes','紅寶石眼',40,'#d6453d');
+/* 頭髮顏色（svg 欄位放顏色） */
+add('h-brown','hair','原本栗棕色',0,'#7a4a2b');add('h-black','hair','墨黑色',0,'#2b2523');add('h-blonde','hair','奶油金',20,'#e3b95c');
+add('h-red','hair','赤紅色',20,'#c8452e');add('h-pink','hair','櫻花粉',30,'#f08cb5');add('h-blue','hair','海洋藍',30,'#4b7fd6');
+add('h-purple','hair','葡萄紫',30,'#8a5cc9');add('h-mint','hair','薄荷綠',40,'#6cd0a8');add('h-silver','hair','銀白色',50,'#c9d1d6');
+/* 帽子 */
+add('hat-cap','hat','紅色棒球帽',50,'<path d="M48 78C48 44 74 34 100 34s52 10 52 44z" fill="#d6453d"/><path d="M50 78h100v7H50z" fill="#b53630"/><path d="M122 78h44c0 9-14 14-44 8z" fill="#b53630"/><circle cx="100" cy="56" r="6" fill="#fff"/>');
+add('hat-beanie','hat','藍色毛帽',60,'<path d="M48 82C46 38 74 26 100 26s54 12 52 56z" fill="#3b6ea8"/><rect x="46" y="74" width="108" height="14" rx="7" fill="#2d557f"/><circle cx="100" cy="24" r="10" fill="#e8eef5"/>');
+add('hat-straw','hat','夏日草帽',70,'<ellipse cx="100" cy="66" rx="76" ry="14" fill="#e2c37b"/><path d="M60 66C60 30 140 30 140 66z" fill="#efd592"/><rect x="60" y="56" width="80" height="8" fill="#c0463a"/>');
+add('hat-beret','hat','酒紅貝雷帽',80,'<ellipse cx="106" cy="48" rx="52" ry="20" fill="#8a3f6b"/><circle cx="108" cy="30" r="5" fill="#8a3f6b"/>');
+add('hat-bear','hat','小熊帽',90,'<circle cx="58" cy="46" r="15" fill="#9a6a45"/><circle cx="142" cy="46" r="15" fill="#9a6a45"/><circle cx="58" cy="46" r="8" fill="#f3b6c1"/><circle cx="142" cy="46" r="8" fill="#f3b6c1"/><path d="M48 76C48 42 74 34 100 34s52 8 52 42c-12-8-28-12-52-12S60 68 48 76z" fill="#9a6a45"/>');
+add('hat-chef','hat','小廚師帽',100,'<rect x="64" y="8" width="72" height="44" rx="22" fill="#fff" stroke="#e1d9d2" stroke-width="2"/><rect x="62" y="46" width="76" height="16" rx="6" fill="#fff" stroke="#e1d9d2" stroke-width="2"/>');
+add('hat-party','hat','派對尖帽',90,'<path d="M100 0L132 62H68z" fill="#ef476f"/><path d="M84 36l32 0M76 50l48 0" stroke="#ffd54a" stroke-width="5"/><circle cx="100" cy="4" r="7" fill="#ffd54a"/>');
+add('hat-wizard','hat','星夜魔法帽',150,'<path d="M44 74C76 70 124 70 156 74 142 66 124 30 110 4 100 26 72 62 44 74z" fill="#4a3d86"/><ellipse cx="100" cy="74" rx="58" ry="9" fill="#3a2f6d"/><circle cx="108" cy="36" r="5" fill="#ffd54a"/><circle cx="96" cy="52" r="3.5" fill="#ffd54a"/>');
+/* 頭上裝飾品 */
+add('hd-band','headDeco','運動頭帶',30,'<path d="M46 74C60 40 140 40 154 74" fill="none" stroke="#ef476f" stroke-width="9"/>');
+add('hd-cat','headDeco','貓耳髮箍',50,'<path d="M54 62l4-30 24 16z M146 62l-4-30-24 16z" fill="#3a3a44"/><path d="M60 52l2-14 12 8z M140 52l-2-14-12 8z" fill="#f29cb0"/><path d="M50 66C62 34 138 34 150 66" fill="none" stroke="#3a3a44" stroke-width="5"/>');
+add('hd-bunny','headDeco','兔耳髮箍',60,'<ellipse cx="76" cy="14" rx="9" ry="26" fill="#fff" stroke="#e3d6d6" stroke-width="2"/><ellipse cx="124" cy="14" rx="9" ry="26" fill="#fff" stroke="#e3d6d6" stroke-width="2"/><ellipse cx="76" cy="16" rx="4" ry="18" fill="#f6b6c8"/><ellipse cx="124" cy="16" rx="4" ry="18" fill="#f6b6c8"/><path d="M52 62C66 36 134 36 148 62" fill="none" stroke="#f6b6c8" stroke-width="5"/>');
+add('hd-ribbon','headDeco','大蝴蝶結',50,'<path d="M100 40l-30-18v36z M100 40l30-18v36z" fill="#ef476f"/><circle cx="100" cy="40" r="8" fill="#c42f56"/>');
+add('hd-flower','headDeco','花環',70,flowers());
+add('hd-star','headDeco','星星髮箍',70,'<path d="M50 66C64 36 136 36 150 66" fill="none" stroke="#c49aff" stroke-width="5"/><polygon points="100,12 106,28 124,29 110,40 115,57 100,47 85,57 90,40 76,29 94,28" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/>');
+add('hd-halo','headDeco','天使光環',100,'<ellipse cx="100" cy="20" rx="34" ry="9" fill="none" stroke="#ffd84d" stroke-width="6"/>');
+add('hd-crown','headDeco','金色皇冠',150,'<path d="M62 46l8-28 14 16 16-26 16 26 14-16 8 28z" fill="#f4c430" stroke="#c99a10" stroke-width="2"/><circle cx="100" cy="34" r="4" fill="#ef476f"/>');
+/* 髮夾 */
+add('cl-star','clip','星星髮夾',20,'<polygon points="66,58 70,66 79,67 72,73 74,82 66,77 58,82 60,73 53,67 62,66" fill="#ffd23f" stroke="#e0a800"/>');
+add('cl-flower','clip','小花髮夾',20,'<g fill="#f48fb1"><circle cx="66" cy="60" r="6"/><circle cx="74" cy="67" r="6"/><circle cx="71" cy="76" r="6"/><circle cx="61" cy="76" r="6"/><circle cx="58" cy="67" r="6"/></g><circle cx="66" cy="69" r="4.5" fill="#ffd54a"/>');
+add('cl-bow','clip','蝴蝶結髮夾',30,'<path d="M66 68l-14-9v18z M66 68l14-9v18z" fill="#ef476f"/><circle cx="66" cy="68" r="4.5" fill="#c42f56"/>');
+add('cl-heart','clip','愛心髮夾',30,'<path d="M66 80c-14-9-16-20-8-24 5-2 8 1 8 4 1-3 4-6 9-4 8 4 6 15-9 24z" fill="#ef476f"/>');
+add('cl-bolt','clip','閃電髮夾',40,'<path d="M70 54l-12 16h8l-5 14 14-18h-8z" fill="#4cc9f0" stroke="#2a9cc0"/>');
+add('cl-bar','clip','薄荷長髮夾',20,'<rect x="52" y="64" width="30" height="7" rx="3.5" fill="#06d6a0" transform="rotate(-20 66 68)"/><rect x="54" y="74" width="26" height="6" rx="3" fill="#05b98a" transform="rotate(-20 66 76)"/>');
+/* 臉上裝飾品 */
+add('fc-heart','face','愛心腮紅',20,'<path d="M62 120c-4-5 4-9 6-4 3-5 10-1 6 4l-6 6z" fill="#ef6f8a"/><path d="M126 120c-4-5 4-9 6-4 3-5 10-1 6 4l-6 6z" fill="#ef6f8a"/>');
+add('fc-star','face','星星貼紙',20,'<polygon points="136,114 138.5,120 145,120.5 140,124.5 141.5,131 136,127.5 130.5,131 132,124.5 127,120.5 133.5,120" fill="#4cc9f0"/>');
+add('fc-freckle','face','可愛雀斑',20,'<g fill="#c9835f"><circle cx="64" cy="114" r="2"/><circle cx="72" cy="118" r="2"/><circle cx="66" cy="123" r="2"/><circle cx="136" cy="114" r="2"/><circle cx="128" cy="118" r="2"/><circle cx="134" cy="123" r="2"/></g>');
+add('fc-whisker','face','貓咪鬍鬚',30,'<path d="M50 112h18M50 120h18M132 112h18M132 120h18" stroke="#4a3a3a" stroke-width="2.5" stroke-linecap="round"/><path d="M96 114l4 4 4-4z" fill="#f29cb0"/>');
+add('fc-glass','face','圓框眼鏡',40,'<g fill="none" stroke="#2f3b46" stroke-width="3.5"><circle cx="80" cy="102" r="18"/><circle cx="120" cy="102" r="18"/><path d="M98 102h4"/></g>');
+add('fc-mask','face','白色口罩',30,'<path d="M64 118h72c-2 16-16 26-36 26s-34-10-36-26z" fill="#e8f2f7" stroke="#b9cfda" stroke-width="2"/><path d="M66 126h68M72 134h56" stroke="#b9cfda" stroke-width="2"/>');
+add('fc-sun','face','酷酷墨鏡',60,'<g fill="#1b1f24"><rect x="62" y="90" width="34" height="22" rx="9"/><rect x="104" y="90" width="34" height="22" rx="9"/></g><path d="M96 98h8" stroke="#1b1f24" stroke-width="3.5"/><path d="M68 94l10-2" stroke="#fff" stroke-width="2" opacity=".5"/>');
+add('fc-mustache','face','搞怪小鬍子',40,'<path d="M100 118c-6-6-18-6-24 0 8 6 18 4 24 0 6 4 16 6 24 0-6-6-18-6-24 0z" fill="#3b2a24"/>');
+
+[['yt-orig','原本粉紅洋裝',0,'#f6a3b1'],['yt-sky','天空藍洋裝',20,'#6db3f2'],['yt-mint','薄荷綠洋裝',20,'#7fd6b6'],['yt-lemon','檸檬黃洋裝',30,'#f8d65a'],['yt-lav','薰衣草紫洋裝',30,'#b79af0'],
+ ['yt-coral','珊瑚紅洋裝',30,'#ef6f6f'],['yt-white','純白洋裝',40,'#f7f4f1'],['yt-tea','奶茶色洋裝',40,'#d9b18a'],['yt-navy','水手藍洋裝',50,'#3b6ea8'],['yt-black','小黑洋裝',50,'#3a3540']
+].forEach(function(a){add(a[0],'ytop',a[1],a[2],a[3]);});
+[['yp-orig','原本黑色褲',0,'#3a2a2e'],['yp-jeans','牛仔藍褲',30,'#4a78b8'],['yp-khaki','卡其褲',30,'#c9a96a'],['yp-pink','粉紅褲',30,'#f09ab8'],['yp-white','白色褲',40,'#f2f0ee'],
+ ['yp-red','紅色褲',40,'#c84b4b'],['yp-green','森林綠褲',40,'#4c9a63'],['yp-purple','紫色褲',40,'#8a5cc9'],['yp-gold','金黃褲',50,'#e8b82e']
+].forEach(function(a){add(a[0],'ypants',a[1],a[2],a[3]);});
+[['ys-orig','原本粉紅鞋',0,'#f1adbd'],['ys-white','白色鞋',20,'#f4f4f4'],['ys-red','紅色鞋',20,'#d63b4a'],['ys-blue','藍色鞋',20,'#4b8fd6'],['ys-yellow','黃色鞋',30,'#f2c94c'],
+ ['ys-green','綠色鞋',30,'#58b368'],['ys-purple','紫色鞋',30,'#a07be0'],['ys-black','黑色鞋',30,'#2f3239'],['ys-gold','金色鞋',50,'#e9c46a']
+].forEach(function(a){add(a[0],'yshoes',a[1],a[2],a[3]);});
+
+var SLOTS=[
+  ['look','造型'],['skin','膚色'],['eyes','眼睛'],['hair','頭髮顏色'],['ytop','衣服'],['ypants','褲子'],['yshoes','鞋子'],
+  ['hat','帽子','30 0 140 90'],['headDeco','頭上飾品','30 0 140 90'],['clip','髮夾','44 48 50 50'],['face','臉上飾品','50 84 100 66']
+];
+var COLORSLOT={skin:1,eyes:1,hair:1,ytop:1,ypants:1,yshoes:1};
+var REQUIRED={look:1,skin:1,eyes:1,hair:1,ytop:1,ypants:1,yshoes:1};
+var ORIGID={'s-light':1,'e-brown':1,'h-brown':1,'yt-orig':1,'yp-orig':1,'ys-orig':1};
+function thumb(it){
+  if(it.slot==='look')return it.svg==='custom'?'<canvas class="ycv thumbcv" width="520" height="547" aria-label="'+esc(it.name)+'"></canvas>':'<img class="lookthumb" src="'+it.svg+'" alt="'+esc(it.name)+'">';
+  if(COLORSLOT[it.slot])return '<div class="swatch"><i style="background:'+it.svg+'"></i>'+(ORIGID[it.id]?'<span class="orig">原本</span>':'')+'</div>';
+  var s=SLOTS.filter(function(x){return x[0]===it.slot})[0];
+  return '<svg class="thumb" viewBox="'+s[2]+'" role="img" aria-label="'+esc(it.name)+'">'+it.svg+'</svg>';
+}
+function owned(it){return it.price===0||!!S.owned[it.id];}
+function equip(id){
+  var it=ITEM[id],eq=S.eq;
+  if(eq[it.slot]===id&&!REQUIRED[it.slot]){delete eq[it.slot];return;}
+  eq[it.slot]=id;
+}
+/* ================= Yuki 綺：照片娃娃分層上色 ================= */
+var YW=520,YH=547,YL=['base','hair','skin','top','pants','shoes','iris'];
+var YIMG={},YLOADED=0,YREADY=false,YMEAN={},YCACHE={};
+function hexRGB(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+function yTinted(layer,hex){
+  var key=layer+hex;if(YCACHE[key])return YCACHE[key];
+  var c=document.createElement('canvas');c.width=YW;c.height=YH;
+  var x=c.getContext('2d');x.drawImage(YIMG[layer],0,0);
+  var d;try{d=x.getImageData(0,0,YW,YH);}catch(e){return YIMG[layer];}
+  var p=d.data,i;
+  if(YMEAN[layer]==null){var sum=0,cnt=0;for(i=0;i<p.length;i+=4){if(p[i+3]>128){sum+=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];cnt++;}}YMEAN[layer]=Math.max(1,sum/Math.max(1,cnt));}
+  var m=YMEAN[layer],t=hexRGB(hex);
+  for(i=0;i<p.length;i+=4){
+    if(!p[i+3])continue;
+    var k=(0.299*p[i]+0.587*p[i+1]+0.114*p[i+2])/m;if(k>2.2)k=2.2;if(k<0.15)k=0.15;
+    p[i]=Math.min(255,t[0]*k);p[i+1]=Math.min(255,t[1]*k);p[i+2]=Math.min(255,t[2]*k);
+  }
+  x.putImageData(d,0,0);YCACHE[key]=c;return c;
+}
+function yDraw(cv){
+  var x=cv.getContext('2d');x.clearRect(0,0,YW,YH);
+  var map={hair:S.eq.hair,skin:S.eq.skin,top:S.eq.ytop,pants:S.eq.ypants,shoes:S.eq.yshoes,iris:S.eq.eyes};
+  YL.forEach(function(n){
+    var im=YIMG[n];if(!im)return;
+    var id=map[n],it=id&&ITEM[id];
+    if(n!=='base'&&it&&!ORIGID[id]&&it.svg)im=yTinted(n,it.svg);
+    x.drawImage(im,0,0);
+  });
+}
+function yRedraw(){if(!YREADY)return;Array.prototype.forEach.call(app.querySelectorAll('canvas.ycv'),yDraw);}
+function yLoad(){
+  YL.forEach(function(n){
+    var im=new Image();
+    im.onload=function(){YIMG[n]=im;if(++YLOADED===YL.length){YREADY=true;yRedraw();}};
+    im.onerror=function(){if(++YLOADED===YL.length){YREADY=true;yRedraw();}};
+    im.src='yuki/'+n+'.png';
+  });
+}
+yLoad();
+new MutationObserver(function(){yRedraw();}).observe(app,{childList:true});
+/* ================= Yuki 綺的衣櫥（造型照片＋自己搭配） ================= */
+/* 造型：整套衣服（照片）。自己搭配：可換膚色、眼睛、頭髮、衣服、褲子、鞋子，並戴上飾品 */
+[['lk-peace','比耶站姿',0,'looks/pose_peace.webp'],['lk-custom','自己搭配',0,'custom'],['lk-fist','單腳握拳',30,'looks/pose_fist.webp'],['lk-reach','開心伸手',30,'looks/pose_reach.webp'],
+ ['lk-cream','托腮蛋糕裙',40,'looks/cream_cheek.webp'],['lk-hoodie','兔兔連帽上衣',80,'looks/hoodie.webp'],['lk-gingham','粉格紋洋裝',100,'looks/gingham.webp'],
+ ['lk-purple','紫色蝴蝶結洋裝',120,'looks/purple_squat.webp'],['lk-purplesit','紫色花朵洋裝',120,'looks/purple_sit.webp'],['lk-denim','小熊牛仔吊帶裙',150,'looks/denim.webp']
+].forEach(function(a){add(a[0],'look',a[1],a[2],a[3]);});
+function lookOf(){var it=ITEM[S.eq.look];return (it&&it.slot==='look')?it:ITEM['lk-peace'];}
+function isCustom(){return lookOf().id==='lk-custom';}
+function yukiHTML(){
+  var lk=lookOf();
+  if(lk.id!=='lk-custom')return '<div class="ystage"><img class="ylook" src="'+lk.svg+'" alt="Yuki 綺：'+esc(lk.name)+'"></div>';
+  var g=function(s){var it=S.eq[s]&&ITEM[S.eq[s]];return it&&it.slot===s?it.svg:'';};
+  return '<div class="ystage"><div class="yuki"><canvas class="ycv" width="520" height="547" role="img" aria-label="Yuki 綺：自己搭配"></canvas><svg viewBox="0 0 520 547" aria-hidden="true"><g transform="translate(334 180.5) rotate(-21.2) scale(1.87) translate(-100 -102)">'+g('face')+g('hat')+g('clip')+g('headDeco')+'</g></svg></div></div>';
+}
+function avatar(cls){
+  var lk=lookOf();
+  return '<div class="avc '+cls+'" role="img" aria-label="Yuki 綺">'+(lk.id==='lk-custom'?'<canvas class="ycv" width="520" height="547"></canvas>':'<img src="'+lk.svg+'" alt="">')+'</div>';
+}
+
+/* ================= 果果寶寶（原創水果娃娃） ================= */
+function n1(x){return +x.toFixed(1);}
+function faceSVG(cx,cy,k){
+  k=k||1;var e=n1(11*k),r=n1(4.4*k),ry=n1(r*1.2);
+  return '<ellipse cx="'+n1(cx-e)+'" cy="'+cy+'" rx="'+r+'" ry="'+ry+'" fill="#3a2330"/><ellipse cx="'+n1(cx+e)+'" cy="'+cy+'" rx="'+r+'" ry="'+ry+'" fill="#3a2330"/>'+
+    '<circle cx="'+n1(cx-e+1.5*k)+'" cy="'+n1(cy-1.8*k)+'" r="'+n1(1.6*k)+'" fill="#fff"/><circle cx="'+n1(cx+e+1.5*k)+'" cy="'+n1(cy-1.8*k)+'" r="'+n1(1.6*k)+'" fill="#fff"/>'+
+    '<ellipse cx="'+n1(cx-e-8*k)+'" cy="'+n1(cy+8*k)+'" rx="'+n1(5*k)+'" ry="'+n1(3.2*k)+'" fill="#ff6f91" opacity=".55"/><ellipse cx="'+n1(cx+e+8*k)+'" cy="'+n1(cy+8*k)+'" rx="'+n1(5*k)+'" ry="'+n1(3.2*k)+'" fill="#ff6f91" opacity=".55"/>'+
+    '<path d="M'+n1(cx-4*k)+' '+n1(cy+7*k)+'Q'+cx+' '+n1(cy+13*k)+' '+n1(cx+4*k)+' '+n1(cy+7*k)+'" stroke="#3a2330" stroke-width="'+n1(2*k)+'" fill="none" stroke-linecap="round"/>';
+}
+var LEAF='#4fb360';
+function seeds(cx,cy,rad,n,fill){var h='';for(var i=0;i<n;i++){var a=i/n*6.2832;h+='<ellipse cx="'+n1(cx+rad*Math.cos(a))+'" cy="'+n1(cy+rad*Math.sin(a))+'" rx="1.6" ry="2.6" fill="'+fill+'" transform="rotate('+Math.round(a*57.3+90)+' '+n1(cx+rad*Math.cos(a))+' '+n1(cy+rad*Math.sin(a))+')"/>';}return h;}
+var FR={
+  orange:['<circle cx="50" cy="56" r="35" fill="#ffa63d"/><path d="M26 40q8-12 22-14" stroke="#ffd08a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/><path d="M50 22c0-8 4-12 10-12 0 7-4 11-10 12z" fill="'+LEAF+'"/><rect x="48" y="18" width="4" height="8" rx="2" fill="#7a4b22"/>',50,58,1],
+  kiwi:['<circle cx="50" cy="55" r="36" fill="#8b6a43"/><circle cx="50" cy="55" r="31" fill="#a3d14f"/><circle cx="50" cy="55" r="13" fill="#eef7bf"/>'+seeds(50,55,22,10,'#2f2a22'),50,57,0.95],
+  cherry:['<path d="M34 58C36 38 44 24 54 12M68 60C66 40 58 26 54 12" stroke="#5a8a3a" stroke-width="3.5" fill="none"/><path d="M54 12c8-8 20-6 26 0-8 6-20 6-26 0z" fill="'+LEAF+'"/><circle cx="68" cy="76" r="19" fill="#cf2740"/><circle cx="60" cy="68" r="4" fill="#fff" opacity=".55"/><circle cx="34" cy="72" r="22" fill="#e0344b"/>',34,74,0.78],
+  banana:['<g transform="rotate(-18 50 55)"><ellipse cx="50" cy="55" rx="25" ry="38" fill="#ffd93b" stroke="#e6b422" stroke-width="3"/><rect x="46" y="12" width="8" height="10" rx="3" fill="#8a6a2e"/><circle cx="50" cy="93" r="3.2" fill="#8a6a2e"/></g>',50,58,0.92],
+  blueberry:['<circle cx="50" cy="57" r="34" fill="#5568d6"/><path d="M28 42q6-12 18-14" stroke="#8fa0f5" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M50 20l6 9-6 3-6-3z" fill="#3b49a8"/><circle cx="50" cy="24" r="3" fill="#7d8fe8"/>',50,58,1],
+  grape:['<path d="M50 24c0-8 2-12 6-14" stroke="#7a4b22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M54 18c6-8 16-8 22-4-4 8-14 10-22 4z" fill="'+LEAF+'"/><circle cx="24" cy="52" r="14" fill="#9a70d8"/><circle cx="76" cy="52" r="14" fill="#9a70d8"/><circle cx="32" cy="80" r="13" fill="#9a70d8"/><circle cx="68" cy="80" r="13" fill="#9a70d8"/><circle cx="50" cy="60" r="30" fill="#8250c8"/><circle cx="36" cy="44" r="4" fill="#fff" opacity=".4"/>',50,60,1],
+  peach:['<path d="M50 26C20 24 14 54 28 76c8 12 36 12 44 0 14-22 8-52-22-50z" fill="#ffb3a0"/><path d="M50 26C53 46 51 70 50 88" stroke="#f08f80" stroke-width="2.5" fill="none" opacity=".6"/><path d="M50 26c4-12 16-14 22-10-4 9-12 12-22 10z" fill="'+LEAF+'"/>',50,58,1],
+  lemon:['<path d="M12 56C12 36 34 24 50 24s38 12 38 32c0 20-22 32-38 32S12 76 12 56z" fill="#ffe14a" stroke="#e8c11b" stroke-width="3"/><path d="M10 56l-6-3M90 56l6-3" stroke="#e8c11b" stroke-width="4" stroke-linecap="round"/><path d="M52 24c2-10 12-14 20-10-3 9-11 12-20 10z" fill="'+LEAF+'"/>',50,58,1],
+  strawberry:['<path d="M50 90C24 76 12 56 16 40c4-14 20-12 34-6 14-6 30-8 34 6 4 16-8 36-34 50z" fill="#ef476f"/><g fill="#ffe27a"><ellipse cx="24" cy="50" rx="1.8" ry="2.8"/><ellipse cx="76" cy="50" rx="1.8" ry="2.8"/><ellipse cx="32" cy="70" rx="1.8" ry="2.8"/><ellipse cx="68" cy="70" rx="1.8" ry="2.8"/><ellipse cx="50" cy="82" rx="1.8" ry="2.8"/></g><path d="M28 30l10 8 12-10 12 10 10-8-6 14H34z" fill="'+LEAF+'"/>',50,62,1],
+  pineapple:['<path d="M50 30l-14-22 10 10 4-14 4 14 10-10z" fill="#3ea35a"/><ellipse cx="50" cy="62" rx="28" ry="34" fill="#ffc533"/><path d="M30 40l40 44M22 54l30 36M46 30l32 34M32 86l36-40" stroke="#e6a41a" stroke-width="2" opacity=".55"/>',50,62,1],
+  watermelon:['<path d="M8 42h84a42 42 0 0 1-84 0z" fill="#4fb360"/><path d="M13 42h74a37 37 0 0 1-74 0z" fill="#e8f5d0"/><path d="M17 42h66a33 33 0 0 1-66 0z" fill="#ff5a6e"/><g fill="#2b2223"><ellipse cx="28" cy="54" rx="2" ry="3"/><ellipse cx="72" cy="54" rx="2" ry="3"/><ellipse cx="38" cy="74" rx="2" ry="3"/><ellipse cx="62" cy="74" rx="2" ry="3"/></g>',50,58,0.95],
+  apple:['<path d="M50 30C36 20 12 28 14 54c2 24 18 38 36 36 18 2 34-12 36-36 2-26-22-34-36-24z" fill="#ef4444"/><path d="M50 30c0-8 2-14 8-18" stroke="#7a4b22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M54 18c6-8 16-8 22-4-4 8-14 10-22 4z" fill="'+LEAF+'"/><path d="M24 44q4-10 14-12" stroke="#ff9a9a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>',50,60,1]
+};
+function fruitInner(id){var f=FR[id];return f[0]+faceSVG(f[1],f[2],f[3]);}
+var PETS=[
+  {id:'orange',name:'橘橘柳丁寶寶',rare:1,perk:'每題答對多 +2 金幣。'},
+  {id:'kiwi',name:'奇奇奇異果寶寶',rare:1,perk:'答錯也給 3 金幣安慰獎。'},
+  {id:'cherry',name:'櫻櫻櫻桃寶寶',rare:1,perk:'連對 3 題以上，每題多 +4 金幣。'},
+  {id:'banana',name:'蕉蕉香蕉寶寶',rare:1,perk:'單字海灘答對多 +4 金幣。'},
+  {id:'blueberry',name:'藍藍藍莓寶寶',rare:2,perk:'每回第一次答錯，不會扣愛心。'},
+  {id:'grape',name:'葡葡葡萄寶寶',rare:2,perk:'寫作工坊答對多 +5 金幣。'},
+  {id:'peach',name:'桃桃水蜜桃寶寶',rare:2,perk:'克漏字森林答對多 +5 金幣。'},
+  {id:'lemon',name:'檸檸檸檬寶寶',rare:2,perk:'每回多 1 顆愛心。'},
+  {id:'strawberry',name:'莓莓草莓寶寶',rare:2,perk:'閱讀小屋答對多 +6 金幣。'},
+  {id:'pineapple',name:'鳳鳳鳳梨寶寶',rare:3,perk:'打開寶箱的獎勵 ×2。'},
+  {id:'watermelon',name:'瓜瓜西瓜寶寶',rare:3,perk:'答對拿到的金幣 ×1.5（四捨五入）。'},
+  {id:'apple',name:'蘋蘋蘋果寶寶',rare:3,perk:'在目標時間內完成一回，額外 +60 金幣。'}
+];
+var PET={};PETS.forEach(function(p){PET[p.id]=p});
+function petSVG(id){return '<svg class="petsvg" viewBox="0 0 100 100" role="img" aria-label="'+esc(PET[id].name)+'">'+fruitInner(id)+'</svg>';}
+function rareText(n){return n===3?'★★★ 超稀有':(n===2?'★★ 稀有':'★ 常見');}
+
+/* 果果蛋：答對一題加溫 1 度，集滿 5 度破殼 */
+function eggSVG(deg){
+  var fills=['#fff4d6','#ffecca','#ffe0bb','#ffd2a8','#ffc196'],cr=['','<path d="M52 38l-6 9 8 7" />','<path d="M44 50l-9 6" />','<path d="M54 56l8 8-6 7" />','<path d="M34 72l11 4-4 10M64 68l9 7" />'],h='';
+  for(var i=1;i<=Math.min(4,deg);i++)h+=cr[i];
+  return '<svg viewBox="0 0 100 120" class="eggsvg'+(deg>=4?' wob':'')+'" role="img" aria-label="果果蛋，目前 '+deg+' 度">'+
+    '<ellipse cx="50" cy="114" rx="26" ry="5" fill="#000" opacity=".1"/>'+
+    '<path d="M50 6C28 6 12 44 12 74c0 24 17 40 38 40s38-16 38-40C88 44 72 6 50 6z" fill="'+fills[Math.min(4,deg)]+'" stroke="#e1c389" stroke-width="3"/>'+
+    '<g fill="#ffb7c9"><circle cx="34" cy="70" r="5"/><circle cx="66" cy="84" r="6"/><circle cx="58" cy="60" r="3.5"/></g><g fill="#a9dcf5"><circle cx="40" cy="92" r="4"/><circle cx="30" cy="52" r="3.5"/><circle cx="70" cy="66" r="3"/></g>'+
+    '<g stroke="#a8693a" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">'+h+'</g></svg>';
+}
+function heatHTML(d){var h='<span class="heat" role="img" aria-label="加溫 '+d+' / 5 度">';for(var i=0;i<5;i++)h+='<i class="hd'+(i<d?' on':'')+'"></i>';return h+'</span>';}
+function hatch(){
+  var un=PETS.filter(function(p){return !S.pets[p.id]}),pool=un.length?un:PETS;
+  var ws=pool.map(function(p){return p.rare===3?1:(p.rare===2?4:10)}),tot=ws.reduce(function(a,b){return a+b},0),r=Math.random()*tot,i=0;
+  while(i<pool.length-1&&r>=ws[i]){r-=ws[i];i++;}
+  var p=pool[i];
+  if(S.pets[p.id]){S.coins+=40;return {p:p,dup:true};}
+  S.pets[p.id]=true;var joined=false;if(S.team.length<3){S.team.push(p.id);joined=true;}
+  return {p:p,dup:false,joined:joined};
+}
+function heat(n){var out=[];S.egg.deg+=n;while(S.egg.deg>=5){S.egg.deg-=5;S.egg.hatched++;out.push(hatch());}return out;}
+
+/* ================= 寵物小窩（家具） ================= */
+var RSLOTS=[['wall','牆面裝飾','30 18 110 92'],['shelf','牆上擺飾','205 28 140 76'],['rug','地毯','50 178 260 56'],['bed','小床','8 132 130 78'],['plant','盆栽','255 100 60 110'],['lamp','燈','296 80 60 130']];
+var FURN=[],FITEM={};
+function addF(id,slot,name,price,svg){var o={id:id,slot:slot,name:name,price:price,svg:svg};FURN.push(o);FITEM[id]=o;}
+function flags(){var cols=['#ff7b9c','#ffd23f','#5ec8e5','#7bd88f','#b79af0'],h='<path d="M16 22Q180 58 344 22" stroke="#c9a47a" fill="none" stroke-width="2.5"/>';
+  for(var i=0;i<9;i++){var t=(i+.5)/9,x=16+328*t,y=22+4*(1-(2*t-1)*(2*t-1))*9+ (0);h+='<path d="M'+n1(x-9)+' '+n1(y+2)+'l18 0-9 20z" fill="'+cols[i%5]+'"/>';}return h;}
+addF('w-window','wall','小窗戶',40,'<rect x="40" y="30" width="80" height="70" rx="8" fill="#bfe6ff" stroke="#fff" stroke-width="6"/><path d="M80 30v70M40 65h80" stroke="#fff" stroke-width="4"/><circle cx="102" cy="48" r="8" fill="#ffe27a"/><path d="M52 90q12-14 24-4" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>');
+addF('w-frame','wall','水果相框',50,'<rect x="44" y="34" width="70" height="56" rx="6" fill="#fff" stroke="#c98a4a" stroke-width="5"/><circle cx="79" cy="64" r="14" fill="#ff7b6b"/><path d="M79 50c0-6 5-9 9-9" stroke="#4fb360" stroke-width="3" fill="none"/>');
+addF('w-flags','wall','彩旗串',60,flags());
+addF('s-books','shelf','小書架',60,'<rect x="220" y="48" width="110" height="6" rx="3" fill="#b9792f"/><rect x="226" y="24" width="12" height="24" fill="#5ec8e5"/><rect x="240" y="30" width="10" height="18" fill="#ff7b9c"/><rect x="252" y="26" width="14" height="22" fill="#ffd23f"/><rect x="290" y="36" width="30" height="12" rx="3" fill="#7bd88f"/>');
+addF('s-clock','shelf','小鬧鐘',40,'<circle cx="275" cy="62" r="24" fill="#fff" stroke="#ef476f" stroke-width="6"/><path d="M275 62v-14M275 62l10 6" stroke="#3a2330" stroke-width="3" stroke-linecap="round"/><circle cx="257" cy="36" r="7" fill="#ef476f"/><circle cx="293" cy="36" r="7" fill="#ef476f"/>');
+addF('s-fruit','shelf','水果展示盤',70,'<rect x="226" y="62" width="100" height="6" rx="3" fill="#b9792f"/><circle cx="244" cy="54" r="10" fill="#ef4444"/><circle cx="268" cy="54" r="10" fill="#ffa63d"/><circle cx="292" cy="54" r="10" fill="#a3d14f"/><circle cx="314" cy="56" r="8" fill="#8250c8"/>');
+addF('r-pink','rug','粉紅圓地毯',30,'<ellipse cx="190" cy="208" rx="125" ry="24" fill="#f7a8c4"/><ellipse cx="190" cy="208" rx="98" ry="18" fill="#fbd0e0"/>');
+addF('r-berry','rug','草莓地毯',50,'<ellipse cx="190" cy="208" rx="125" ry="24" fill="#ef476f"/><g fill="#ffe27a"><ellipse cx="110" cy="204" rx="3" ry="2"/><ellipse cx="150" cy="214" rx="3" ry="2"/><ellipse cx="190" cy="202" rx="3" ry="2"/><ellipse cx="236" cy="214" rx="3" ry="2"/><ellipse cx="274" cy="205" rx="3" ry="2"/></g>');
+addF('r-rainbow','rug','彩虹地毯',80,'<ellipse cx="190" cy="208" rx="125" ry="24" fill="#ff7b9c"/><ellipse cx="190" cy="208" rx="104" ry="20" fill="#ffd23f"/><ellipse cx="190" cy="208" rx="83" ry="16" fill="#7bd88f"/><ellipse cx="190" cy="208" rx="62" ry="12" fill="#5ec8e5"/>');
+addF('b-cloth','bed','小布床',60,'<rect x="22" y="164" width="112" height="28" rx="8" fill="#c98a4a"/><rect x="26" y="148" width="104" height="24" rx="10" fill="#fff"/><rect x="30" y="152" width="36" height="16" rx="8" fill="#ffd1e0"/><rect x="70" y="156" width="56" height="16" rx="6" fill="#f7a8c4"/><rect x="26" y="186" width="9" height="16" fill="#a56a32"/><rect x="121" y="186" width="9" height="16" fill="#a56a32"/>');
+addF('b-cloud','bed','雲朵床',100,'<g fill="#dff1ff" stroke="#b6dcf5" stroke-width="3"><ellipse cx="78" cy="176" rx="58" ry="20"/><circle cx="40" cy="162" r="18"/><circle cx="68" cy="154" r="22"/><circle cx="102" cy="160" r="18"/></g><path d="M60 180q18 8 36 0" stroke="#8cc4ea" stroke-width="3" fill="none" stroke-linecap="round"/>');
+addF('b-basket','bed','水果籃床',140,'<path d="M20 160h116l-10 38H30z" fill="#d9a35a" stroke="#a56a32" stroke-width="3"/><path d="M26 172h104M30 184h96" stroke="#a56a32" stroke-width="2.5" opacity=".6"/><ellipse cx="78" cy="160" rx="58" ry="10" fill="#ffd1e0"/><circle cx="48" cy="150" r="8" fill="#ef4444"/><circle cx="108" cy="152" r="8" fill="#ffa63d"/>');
+addF('p-pot','plant','小盆栽',30,'<path d="M268 176h32l-4 26h-24z" fill="#d9774a"/><path d="M284 176c-12-14-14-30-6-40 6 8 10 18 6 40zM284 176c10-12 18-18 26-16-4 10-12 16-26 16z" fill="#4fb360"/>');
+addF('p-sun','plant','向日葵',50,'<path d="M268 176h32l-4 26h-24z" fill="#d9774a"/><path d="M284 176V128" stroke="#4fb360" stroke-width="5"/><g fill="#ffd23f"><circle cx="284" cy="116" r="8"/><circle cx="296" cy="122" r="8"/><circle cx="272" cy="122" r="8"/><circle cx="278" cy="108" r="8"/><circle cx="292" cy="108" r="8"/></g><circle cx="284" cy="117" r="7" fill="#8a5a2b"/>');
+addF('p-cactus','plant','圓圓仙人掌',40,'<path d="M268 176h32l-4 26h-24z" fill="#ef8fb0"/><rect x="272" y="136" width="24" height="42" rx="12" fill="#5fbf7a"/><rect x="262" y="148" width="12" height="20" rx="6" fill="#5fbf7a"/><circle cx="284" cy="132" r="4" fill="#ff7b9c"/>');
+addF('p-tree','plant','小果樹',80,'<rect x="280" y="140" width="8" height="42" fill="#8a5a2b"/><circle cx="284" cy="122" r="26" fill="#4fb360"/><circle cx="272" cy="118" r="5" fill="#ef4444"/><circle cx="296" cy="126" r="5" fill="#ef4444"/><circle cx="286" cy="110" r="5" fill="#ffa63d"/><path d="M268 182h32l-4 20h-24z" fill="#d9774a"/>');
+addF('l-floor','lamp','立燈',40,'<rect x="311" y="94" width="30" height="24" rx="8" fill="#ffe08a"/><path d="M326 118v82" stroke="#8a5a2b" stroke-width="4"/><ellipse cx="326" cy="202" rx="14" ry="4" fill="#8a5a2b"/>');
+addF('l-star','lamp','星星夜燈',70,'<path d="M326 100l5 12 13 1-10 8 4 13-12-7-12 7 4-13-10-8 13-1z" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/><path d="M326 134v66" stroke="#b79af0" stroke-width="4"/><ellipse cx="326" cy="202" rx="14" ry="4" fill="#b79af0"/>');
+addF('l-lantern','lamp','紅燈籠',50,'<path d="M326 84v14" stroke="#8a5a2b" stroke-width="3"/><ellipse cx="326" cy="116" rx="17" ry="20" fill="#ef4444"/><path d="M326 96v40M338 100q-6 16 0 32M360 100q6 16 0 32" stroke="#c42f2f" stroke-width="2" fill="none"/><path d="M341 138v14M326 138v18M357 138v14" stroke="#ffd23f" stroke-width="3"/>');
+function roomSVG(){
+  var h='<svg class="roomsvg" viewBox="0 0 360 240" role="img" aria-label="Yuki 綺的寵物小窩"><rect width="360" height="240" fill="var(--room-wall)"/><rect y="168" width="360" height="72" fill="var(--room-floor)"/><path d="M0 168h360" stroke="rgba(0,0,0,.12)" stroke-width="3"/>';
+  RSLOTS.forEach(function(s){var it=S.room[s[0]]&&FITEM[S.room[s[0]]];if(it&&it.slot===s[0])h+='<g>'+it.svg+'</g>';});
+  S.team.forEach(function(id,i){h+='<svg x="'+(136+i*50)+'" y="'+(134+(i%2)*4)+'" width="60" height="60" viewBox="0 0 100 100"><g class="bob" style="animation-delay:'+(i*0.4)+'s">'+fruitInner(id)+'</g></svg>';});
+  return h+'</svg>';
+}
+
+/* ================= 週五盲盒 ================= */
+var TIERS=[{min:30,name:'小扭蛋',coins:50,c:'#ff9bb8'},{min:80,name:'神秘盲袋',coins:120,c:'#7fc7ff'},{min:150,name:'超級大盲盒',coins:250,c:'#ffc233'}];
+function pad2(n){return (n<10?'0':'')+n;}
+function dstr(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function wkKey(){var x=new Date();x=new Date(x.getFullYear(),x.getMonth(),x.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return dstr(x);}
+function curBox(){
+  var k=wkKey(),b=S.boxes.filter(function(x){return x.key===k})[0];
+  if(!b){b={key:k,stars:0,opened:false};S.boxes.push(b);if(S.boxes.length>8)S.boxes=S.boxes.slice(-8);}
+  return b;
+}
+function addStars(n){curBox().stars+=n;}
+function tierOf(st){var t=null;TIERS.forEach(function(x){if(st>=x.min)t=x});return t;}
+function isBoxDay(){return [5,6,0].indexOf(new Date().getDay())>=0||S.early===wkKey();}
+function canOpen(b){return !b.opened&&b.stars>=TIERS[0].min&&(b.key<wkKey()||isBoxDay());}
+function daysToBox(){var d=new Date().getDay();return (d>=1&&d<=4)?5-d:0;}
+function openBox(b){
+  var t=tierOf(b.stars);if(!t||b.opened)return null;
+  var p=PETS[Math.floor(Math.random()*PETS.length)];
+  var slip={code:b.key.slice(2).replace(/-/g,'')+'-'+(S.slips.length+1),tier:t.name,name:p.name,coins:t.coins,date:dstr(new Date()),claimed:false};
+  b.opened=true;S.slips.push(slip);if(S.slips.length>30)S.slips=S.slips.slice(-30);S.coins+=t.coins;return slip;
+}
+function boxSVG(c,open){
+  return '<svg viewBox="0 0 120 110" class="giftsvg" aria-hidden="true"><ellipse cx="60" cy="102" rx="38" ry="6" fill="#000" opacity=".1"/><rect x="18" y="46" width="84" height="54" rx="8" fill="'+c+'"/><rect x="54" y="46" width="12" height="54" fill="#fff" opacity=".7"/>'+
+   (open?'<g transform="rotate(-14 24 46)"><rect x="12" y="26" width="96" height="22" rx="8" fill="'+c+'"/><rect x="54" y="26" width="12" height="22" fill="#fff" opacity=".7"/></g><circle cx="46" cy="30" r="5" fill="#ffd23f"/><circle cx="70" cy="22" r="4" fill="#fff"/><circle cx="84" cy="34" r="5" fill="#7bd88f"/>':
+   '<rect x="12" y="28" width="96" height="22" rx="8" fill="'+c+'"/><rect x="54" y="28" width="12" height="22" fill="#fff" opacity=".7"/><path d="M60 28c-14-18-30-8-18 0zM60 28c14-18 30-8 18 0z" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>')+'</svg>';
+}
+
+function monster(down,fed){
+  var eyes=down?'<path d="M32 56q8-8 16 0M52 56q8-8 16 0" stroke="#2c1f45" stroke-width="3.5" stroke-linecap="round" fill="none"/><ellipse cx="30" cy="68" rx="6" ry="3.5" fill="#ff9ab8" opacity=".7"/><ellipse cx="70" cy="68" rx="6" ry="3.5" fill="#ff9ab8" opacity=".7"/>'
+    :'<path d="M33 50l12 6M67 50l-12 6" stroke="#2c1f45" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="60" r="5" fill="#fff"/><circle cx="60" cy="60" r="5" fill="#fff"/><circle cx="41" cy="61" r="2.4" fill="#2c1f45"/><circle cx="59" cy="61" r="2.4" fill="#2c1f45"/>';
+  var mouth=down?'<path d="M38 76q12 10 24 0" stroke="#3a2757" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<path d="M34 76q16 14 32 0z" fill="#3a2757"/><path d="M40 77l3 7 3-7zM54 77l3 7 3-7z" fill="#fff"/>';
+  var fr='';if(fed&&S.team.length){fr='<svg x="38" y="68" width="26" height="26" viewBox="0 0 100 100">'+fruitInner(S.team[Math.floor(Math.random()*S.team.length)])+'</svg>';}
+  return '<svg viewBox="0 0 100 100" class="monster" role="img" aria-label="咕嚕怪"><path d="M24 40l-6-20 16 10zM76 40l6-20-16 10z" fill="#6c4aa3"/><ellipse cx="50" cy="62" rx="34" ry="30" fill="#8e6bbf"/>'+eyes+mouth+fr+'</svg>';
+}
+
+function chestSVG(open){
+  return '<svg viewBox="0 0 110 90" aria-hidden="true"><rect x="10" y="40" width="90" height="42" rx="8" fill="#b9792f"/><rect x="10" y="56" width="90" height="8" fill="#e8b84a"/>'+
+   (open?'<path d="M10 40l8-26h74l8 26z" fill="#c98a3a" transform="rotate(-8 10 40)"/><circle cx="55" cy="38" r="9" fill="#f2b61f" stroke="#b7830a" stroke-width="2"/><circle cx="36" cy="40" r="6" fill="#f2b61f" stroke="#b7830a" stroke-width="2"/><circle cx="74" cy="40" r="6" fill="#f2b61f" stroke="#b7830a" stroke-width="2"/>'
+    :'<path d="M10 42C10 18 100 18 100 42z" fill="#c98a3a"/><path d="M10 42h90" stroke="#8a5a20" stroke-width="3"/>')+
+   '<rect x="48" y="52" width="14" height="16" rx="4" fill="#f2b61f" stroke="#b7830a" stroke-width="2"/></svg>';
+}
+/* ================= 存檔 ================= */
+var KEY='gept-fruit-v4';
+var S={coins:0,owned:{},eq:{look:'lk-peace',hair:'h-brown',skin:'s-light',eyes:'e-brown',ytop:'yt-orig',ypants:'yp-orig',yshoes:'ys-orig'},pets:{orange:true},team:['orange'],egg:{deg:0,hatched:0},furn:{},room:{},boxes:[],slips:[],early:'',stat:{right:0,rounds:0},best:{},wrong:[],challenge:false,auto:true};
+try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){for(var k in d)S[k]=d[k];}}catch(e){}
+(function sanitize(){
+  S.eq=S.eq||{};
+  var def={look:'lk-peace',hair:'h-brown',skin:'s-light',eyes:'e-brown',ytop:'yt-orig',ypants:'yp-orig',yshoes:'ys-orig'};
+  for(var slot in def){if(!S.eq[slot]||!ITEM[S.eq[slot]]||ITEM[S.eq[slot]].slot!==slot)S.eq[slot]=def[slot];}
+  for(var s in S.eq){if(!ITEM[S.eq[s]]||ITEM[S.eq[s]].slot!==s)delete S.eq[s];}
+  S.pets=S.pets||{};S.pets.orange=true;
+  S.team=(S.team||[]).filter(function(id){return PET[id]&&S.pets[id]}).slice(0,3);
+  if(!S.team.length)S.team=['orange'];
+  S.egg=S.egg||{};S.egg.deg=Math.max(0,Math.min(4,+S.egg.deg||0));S.egg.hatched=+S.egg.hatched||0;
+  S.furn=S.furn||{};S.room=S.room||{};
+  for(var r in S.room){if(!FITEM[S.room[r]]||FITEM[S.room[r]].slot!==r||!S.furn[S.room[r]])delete S.room[r];}
+  S.boxes=Array.isArray(S.boxes)?S.boxes:[];S.slips=Array.isArray(S.slips)?S.slips:[];
+  S.stat=S.stat||{right:0,rounds:0};
+  S.wrong=(S.wrong||[]).filter(validId);S.owned=S.owned||{};S.best=S.best||{};
+})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function has(id){return S.team.indexOf(id)>=0;}
+function furnOwned(it){return !!S.furn[it.id];}
+
+/* ================= 點字查中文（文章與問題） ================= */
+var DICT={
+  "a":"一個","about":"關於","after":"在……之後","and":"和；而且","animal":"動物","animals":"動物（複數）","amy":"艾咪（人名）","at":"在","ball":"球","bamboo":"竹子",
+  "be":"是；在（be 動詞）","because":"因為","bed":"床","before":"在……之前","big":"大的","birthday":"生日","black":"黑色的","book":"書","bread":"麵包","breakfast":"早餐","brown":"棕色的",
+  "bag":"書包","basketball":"籃球","cake":"蛋糕","can":"可以；會","cannot":"不能","can't":"不能（cannot 的縮寫）","color":"顏色","come":"來","day":"天；日子","dear":"親愛的","do":"做；寫","does":"做（do 的第三人稱單數，用在問句）","dog":"小狗",
+  "eat":"吃","eggs":"蛋","eleven":"十一","every":"每一個","eyes":"眼睛","father":"爸爸","favorite":"最喜歡的","first":"首先；先","for":"給；為了","friends":"朋友（複數）","from":"從；來自",
+  "get":"得到","gets":"得到","go":"去","goes":"去","has":"有（have 的第三人稱單數）","happy":"快樂的","have":"有；擁有","he":"他；牠","her":"她的","him":"他；牠（受格）","his":"他的","home":"家","homework":"功課","house":"房子；家","how":"如何；多麼",
+  "i":"我","in":"在……裡面","is":"是","it":"它（說天氣時不用翻）","juice":"果汁","kevin":"凱文（人名）","kevin's":"凱文的","kitchen":"廚房","last":"上一個；最後","library":"圖書館","like":"喜歡","likes":"喜歡","lily":"莉莉（人名）","lily's":"莉莉的",
+  "lot":"很多（a lot ＝ 很多）","love":"愛","lucky":"幸運（這裡是狗狗的名字）","milk":"牛奶","mine":"我的（東西）","minutes":"分鐘","mom":"媽媽","movie":"電影","my":"我的","name":"名字","new":"新的","next":"旁邊的；下一個","night":"夜晚","nine":"九","note":"便條；筆記",
+  "o'clock":"……點鐘","old":"年老的；……歲的","on":"在……上面","outside":"外面","panda":"熊貓","pandas":"熊貓（複數）","park":"公園","party":"派對","pet":"寵物","play":"玩","please":"請","pool":"游泳池",
+  "rabbit":"兔子","rainy":"下雨的","read":"閱讀","reads":"閱讀","real":"真的","rice":"米飯","run":"跑步","school":"學校","see":"看見","she":"她","sick":"生病的","sing":"唱歌","six":"六","sleep":"睡覺","sleeps":"睡覺","small":"小的","so":"所以","soccer":"足球","sofa":"沙發","some":"一些","song":"歌曲","soup":"湯",
+  "stays":"待著","store":"商店","supermarket":"超級市場","swim":"游泳","table":"桌子","take":"帶；拿","tea":"茶","ten":"十","the":"這；那","then":"然後","there":"那裡；（There is 表示「有」）","they":"他們","thirty":"三十","three":"三","time":"時間；幾點","to":"到；去","today":"今天","tomorrow":"明天","tv":"電視",
+  "twelve":"十二","very":"非常","wants":"想要","watch":"看；觀看","week":"星期；週","went":"去（go 的過去式）","what":"什麼","when":"什麼時候","where":"哪裡","white":"白色的","why":"為什麼","will":"將會","with":"和……一起；用","writer":"作者","yellow":"黃色的","years":"年；歲","you":"你；你們","your":"你的","zoo":"動物園","monkey":"猴子",
+  "notice":"公告；注意","all":"所有的","members":"會員（複數）","city":"城市；市立","closed":"關閉的；休館的","monday":"星期一","october":"十月","of":"……的","national":"國家的；全國的","holiday":"假日","open":"開（門）；營業","one":"一","hour":"小時","earlier":"更早","a.m":"上午","close":"關門；結束營業","p.m":"下午；晚上","weekday":"平日","still":"仍然；還是","return":"歸還","books":"書（複數）","box":"箱子","front":"前面的","door":"門","if":"如果","want":"想要","borrow":"借（入）","more":"更多","than":"比","five":"五","ask":"詢問；請求","staff":"工作人員","desk":"櫃檯；書桌","should":"應該","member":"會員",
+  "hi":"嗨","everyone":"每個人","weekly":"每週的","meeting":"會議","moved":"被移動；改期（move 的過去分詞）","tuesday":"星期二","morning":"早上","wednesday":"星期三","our":"我們的","manager":"經理","mr":"先生","lee":"李（姓氏）","visit":"拜訪；參觀","customer":"顧客","taichung":"台中","send":"寄；傳送","me":"我（受格）","sales":"銷售；業績","reports":"報告（複數）","by":"在……之前；藉由","evening":"傍晚；晚上","we":"我們","also":"也","talk":"談論","year":"年","let":"讓","know":"知道","as":"像；當……（as soon as possible ＝ 盡快）","soon":"很快","possible":"可能的","thanks":"謝謝","grace":"葛蕾絲（人名）","workers":"員工（複數）","their":"他們的","person":"人",
+  "join":"加入","sunny":"晴朗的；陽光（俱樂部名稱）","fitness":"健身","club":"俱樂部","this":"這個","month":"月；個月","off":"折扣（20% off ＝ 打八折）；離開","yearly":"每年的","fee":"費用","swimming":"游泳","yoga":"瑜珈","room":"房間；教室","fifty":"五十","machines":"機器；器材","classes":"課程（複數）","start":"開始","class":"課；班","ends":"結束","try":"嘗試；體驗","free":"免費的；有空的","offer":"優惠；提供","june":"六月","call":"打電話","us":"我們（受格）","save":"節省；儲蓄","money":"錢","true":"正確的；真的",
+  "mark":"馬克（人名）","usually":"通常","takes":"搭乘；拿（take 的第三人稱單數）","mrt":"捷運","work":"工作；上班","but":"但是","train":"火車；列車","was":"是（過去式）","late":"遲到的；晚的","problem":"問題","signal":"號誌；信號","waited":"等待（過去式）","twenty":"二十","crowded":"擁擠的","platform":"月台","decided":"決定（過去式）","taxi":"計程車","traffic":"交通；車流","terrible":"糟糕的","arrived":"抵達（過去式）","office":"辦公室","boss":"老闆","not":"不；沒有","angry":"生氣的","felt":"覺得（feel 的過去式）","sorry":"抱歉的","leave":"離開；出發","did":"做（do 的過去式；也用來造問句）",
+  "two-bedroom":"兩房的","apartment":"公寓","rent":"租金；出租","near":"靠近","central":"中央的","fifth":"第五的","floor":"樓層","an":"一個（用在母音前）","elevator":"電梯","building":"大樓","balcony":"陽台","furniture":"家具","monthly":"每月的","water":"水","bill":"帳單","included":"包含在內的","pets":"寵物（複數）","are":"是（複數 be 動詞）","allowed":"被允許的","interested":"有興趣的","message":"訊息","ms":"女士","chen":"陳（姓氏）","may":"可以；五月","people":"人們"
+};
+function lookup(tok){
+  var w=String(tok).toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,'');
+  if(!w)return null;
+  var zh=DICT[w];
+  if(!zh&&/'s$/.test(w)&&DICT[w.slice(0,-2)])zh=DICT[w.slice(0,-2)]+'的';
+  if(!zh&&/^[0-9]/.test(w))zh='數字或時間';
+  return {w:w,zh:zh||null};
+}
+function wordsHTML(text){
+  var cur=G&&G.word;
+  return text.split(' ').map(function(t){
+    var l=lookup(t);
+    return '<button class="w'+(l&&cur&&l.w===cur?' sel':'')+'" data-act="word" data-w="'+esc(t)+'">'+esc(t)+'</button>';
+  }).join(' ');
+}
+function wcardInner(){
+  if(!G||!G.word)return '<span class="hintw">點一下文章或問題裡的單字，就能看中文意思，還會唸給你聽。</span>';
+  var l=lookup(G.word);
+  return '<strong>'+esc(G.word)+'</strong><span>'+(l&&l.zh?esc(l.zh):'這個字還沒收錄')+'</span>'+spkBtn(G.word,'聽發音');
+}
+function showWord(tok){
+  var l=lookup(tok);if(!l)return;
+  G.word=l.w;
+  var c=document.getElementById('wcard');if(c)c.innerHTML=wcardInner();
+  app.querySelectorAll('.w').forEach(function(el){var x=lookup(el.dataset.w);el.classList.toggle('sel',!!x&&x.w===l.w);});
+  say(l.w);
+}
+/* ================= 通用元件 ================= */
+function star(on){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.2 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="'+(on?'var(--star)':'var(--star-off)')+'"/></svg>';}
+function stars(n){var h='<span class="stars" role="img" aria-label="'+n+' 顆星">';for(var i=0;i<3;i++)h+=star(i<n);return h+'</span>';}
+function heart(on){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 3-2 7-10 13z" fill="'+(on?'var(--heart)':'var(--heart-off)')+'"/></svg>';}
+function fmtBlank(s){return esc(s).replace(/_{2,}/g,'<span class="blank"></span>');}
+function zoneOf(id){return ZONES.filter(function(z){return z.id===id})[0];}
+function coinBadge(){return '<div class="total" aria-label="金幣"><span class="coin"></span><span>'+S.coins+'</span></div>';}
+function fmtTime(s){var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
+/* ================= 狀態 ================= */
+var G=null,V={view:'home',tab:'look',rtab:'wall',msg:'',reveal:null},timerId=null;
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function timeText(){var s=Math.floor((Date.now()-G.t0)/1000),t='用時 '+fmtTime(s);if(has('apple'))t+=' / 目標 '+fmtTime(G.target);return t;}
+function go(view){stopTimer();try{speechSynthesis.cancel()}catch(e){}V.view=view;V.msg='';V.reveal=null;render();window.scrollTo(0,0);}
+function render(){
+  if(V.view==='home')return home();
+  if(V.view==='shop')return shop();
+  if(V.view==='pets')return petsView();
+  if(V.view==='room')return roomView();
+  if(V.view==='box')return boxView();
+  if(V.view==='dex')return dexView();
+  if(V.view==='quiz')return quiz();
+  if(V.view==='result')return result();
+}
+function topbar(t){return '<div class="view-top"><button class="ghost" data-act="go" data-v="home">‹ 地圖</button><h2>'+t+'</h2>'+coinBadge()+'</div>'+(V.msg?'<p class="msg" role="status">'+esc(V.msg)+'</p>':'');}
+function stage(){return '<div class="stage"><div class="stage-av">'+yukiHTML()+'<b>Yuki 綺</b></div><div class="team">'+S.team.map(function(id){return petSVG(id)}).join('')+'</div></div>';}
+function eggCard(){
+  return '<section class="egg-card"><div class="eggbox">'+eggSVG(S.egg.deg)+'</div><div class="egg-info"><h2>果果蛋孵化中</h2>'+heatHTML(S.egg.deg)+
+    '<p>目前 '+S.egg.deg+' / 5 度。答對 1 題加溫 1 度，完成一個單元再加 1 度，集滿 5 度就會破殼！已孵出 '+S.egg.hatched+' 隻。</p></div></section>';
+}
+function hatchHTML(list){
+  var h='';(list||[]).forEach(function(x){h+='<div class="hatch"><div class="hv">'+petSVG(x.p.id)+'</div><div><b>果果蛋破殼了！</b><br>'+(x.dup?'又遇到 '+esc(x.p.name)+'，換成 40 金幣！':'歡迎新夥伴：<strong>'+esc(x.p.name)+'</strong>'+(x.joined?'，已加入隊伍。':'。')+'<br>'+esc(x.p.perk))+'</div></div>';});
+  return h;
+}
+
+/* ================= 畫面 ================= */
+function home(){
+  G=null;
+  var total=0;ZONES.forEach(function(z){total+=S.best[z.id]||0});
+  var b=curBox(),owned=PETS.filter(function(p){return S.pets[p.id]}).length;
+  var h='<header class="hero"><div><h1>Yuki 的果果英檢園</h1><p>孵果果蛋、餵飽咕嚕怪，和 Yuki 一起把英檢變好玩！</p></div>'+
+    '<div class="badges">'+coinBadge()+'<div class="total" aria-label="星星">'+star(true)+'<span>'+total+' / '+(ZONES.length-1)*3+'</span></div></div></header>'+
+    '<section class="me">'+stage()+'<div class="me-info"><h2>Yuki 綺的果果隊伍</h2><p>'+S.team.map(function(id){return '<strong>'+esc(PET[id].name)+'</strong>：'+esc(PET[id].perk)}).join('<br>')+'</p>'+
+    '<div class="row"><button class="pill solid" data-act="go" data-v="shop">換裝商店</button><button class="pill" data-act="go" data-v="pets">果果寶寶屋</button></div></div></section>'+
+    eggCard()+
+    '<div class="navs"><button class="navb" data-act="go" data-v="room"><b>寵物小窩</b><span>用金幣佈置房間</span></button>'+
+    '<button class="navb" data-act="go" data-v="dex"><b>訓練師圖鑑</b><span>寶寶 '+owned+' / '+PETS.length+'</span></button>'+
+    '<button class="navb" data-act="go" data-v="box"><b>週五盲盒大挑戰</b><span>本週果果星 '+b.stars+(canOpen(b)?'　可以開盒！':'')+'</span></button></div>'+
+    '<div class="settings"><button class="sw" role="switch" aria-checked="'+S.challenge+'" data-act="toggle" data-k="challenge"><span class="knob"></span><span class="t"><b>挑戰模式</b>每題限時，答對多 +5 金幣</span></button>'+
+    '<button class="sw" role="switch" aria-checked="'+S.auto+'" data-act="toggle" data-k="auto"><span class="knob"></span><span class="t"><b>自動朗讀</b>答完後自動唸出整個句子</span></button></div>'+
+    '<div class="zones">';
+  ZONES.forEach(function(z){
+    if(z.id==='review'){
+      var n=S.wrong.length;
+      h+='<button class="zone" style="--zc:'+z.c+'" data-act="start" data-z="review"'+(n?'':' disabled')+'>'+
+        '<div class="zone-head"><div class="glyph" aria-hidden="true">'+z.glyph+'</div><div><h2>'+z.name+'</h2><div class="en">'+z.en+'</div></div></div>'+
+        '<p>'+z.desc+'</p><div class="zone-foot"><span>'+(n?'錯題本有 <strong>'+n+'</strong> 題':'目前沒有錯題')+'</span><span class="go">'+(n?'去複習 ›':'')+'</span></div></button>';
+      return;
+    }
+    var n2=S.best[z.id]||0;
+    h+='<button class="zone" style="--zc:'+z.c+'" data-act="start" data-z="'+z.id+'">'+
+       '<div class="zone-head"><div class="glyph" aria-hidden="true">'+z.glyph+'</div><div><h2>'+z.name+'</h2><div class="en">'+z.en+'</div></div></div>'+
+       '<p>'+z.desc+'</p><div class="zone-foot">'+stars(n2)+'<span class="go">'+(n2?'再挑戰':'出發')+' ›</span></div></button>';
+  });
+  h+='</div><p class="note">玩法：每回合 8 題，有 5 顆愛心。答對一題，Yuki 的水果寶寶就會餵咕嚕怪一顆果果、幫果果蛋加溫 1 度、拿到金幣和果果星；答錯會少一顆愛心。金幣可以買新造型和小窩家具，果果星累積起來，週五～週日可以開盲盒。題目依全民英檢初級（成人版）的程度自編，供練習使用，不是官方試題；句子的聲音使用裝置內建的英文語音。金幣和紀錄只存在這台裝置的瀏覽器裡。</p>';
+  app.innerHTML=h;
+}
+
+function shop(){
+  var h=topbar('換裝商店')+'<div class="shop-stage">'+stage()+'</div>';
+  if(V.tab==='look')h+='<p class="note" style="margin:0 0 12px">「造型」是整套照片衣服。想自己換膚色、眼睛、頭髮、衣服、褲子、鞋子的顏色，或戴帽子、髮夾、飾品，請選「自己搭配」。</p>';
+  else if(!isCustom())h+='<p class="msg">目前穿著「'+esc(lookOf().name)+'」造型，這裡的顏色和飾品要在「自己搭配」才看得到。<button class="act" style="margin-left:8px;padding:2px 14px;min-height:40px" data-act="tocustom">切換到自己搭配</button></p>';
+  h+='<div class="tabs" role="tablist">';
+  SLOTS.forEach(function(s){h+='<button class="tab" role="tab" aria-selected="'+(s[0]===V.tab)+'" data-act="tab" data-t="'+s[0]+'">'+s[1]+'</button>';});
+  h+='</div><div class="items">';
+  ITEMS.filter(function(it){return it.slot===V.tab}).forEach(function(it){
+    var have=owned(it),on=S.eq[it.slot]===it.id;
+    h+='<div class="item'+(on?' on':'')+'">'+thumb(it)+'<h3>'+esc(it.name)+'</h3>';
+    if(have)h+='<button class="act'+(on?' solid':'')+'" data-act="equip" data-id="'+it.id+'">'+(REQUIRED[it.slot]?(on?'使用中':'換上'):(on?'戴著中（再點拿下）':'戴上'))+'</button>';
+    else h+='<button class="act buy" data-act="buy" data-id="'+it.id+'"'+(S.coins<it.price?' aria-disabled="true"':'')+'><span class="coin"></span>'+it.price+' 購買</button>';
+    h+='</div>';
+  });
+  h+='</div>';
+  app.innerHTML=h;
+}
+
+function petsView(){
+  var h=topbar('果果寶寶屋')+'<div class="shop-stage">'+stage()+'</div>'+eggCard()+'<p class="note" style="margin:0 0 12px">果果寶寶只能孵蛋遇見：答對題目幫蛋加溫，破殼就會出現新夥伴（越稀有越難遇到）。最多帶 3 位出戰（現在 '+S.team.length+' / 3），技能會一起生效。</p><div class="pets">';
+  PETS.forEach(function(p){
+    var have=!!S.pets[p.id],on=has(p.id);
+    if(!have){h+='<div class="pet locked">'+petSVG(p.id)+'<h3>？？？</h3><p>'+rareText(p.rare)+'，孵蛋有機會遇到。</p></div>';return;}
+    h+='<div class="pet'+(on?' on':'')+'">'+petSVG(p.id)+'<h3>'+esc(p.name)+'</h3><p>'+rareText(p.rare)+'</p><p class="perk">'+esc(p.perk)+'</p>'+
+      '<button class="act'+(on?' solid':'')+'" data-act="petteam" data-id="'+p.id+'">'+(on?'出戰中，點一下休息':'加入隊伍')+'</button></div>';
+  });
+  app.innerHTML=h+'</div>';
+}
+
+function roomView(){
+  var h=topbar('寵物小窩')+'<div class="roomwrap">'+roomSVG()+'</div><p class="note" style="margin:0 0 12px">出戰中的果果寶寶（最多 3 隻）會住在這裡。用金幣買家具，每個位置可以自由換。</p><div class="tabs" role="tablist">';
+  RSLOTS.forEach(function(s){h+='<button class="tab" role="tab" aria-selected="'+(s[0]===V.rtab)+'" data-act="rtab" data-t="'+s[0]+'">'+s[1]+'</button>';});
+  h+='</div><div class="items">';
+  var sl=RSLOTS.filter(function(s){return s[0]===V.rtab})[0];
+  FURN.filter(function(it){return it.slot===V.rtab}).forEach(function(it){
+    var have=furnOwned(it),on=S.room[it.slot]===it.id;
+    h+='<div class="item'+(on?' on':'')+'"><svg class="thumb" viewBox="'+sl[2]+'" role="img" aria-label="'+esc(it.name)+'">'+it.svg+'</svg><h3>'+esc(it.name)+'</h3>';
+    if(have)h+='<button class="act'+(on?' solid':'')+'" data-act="furnequip" data-id="'+it.id+'">'+(on?'擺放中（再點收起）':'擺進小窩')+'</button>';
+    else h+='<button class="act buy" data-act="furnbuy" data-id="'+it.id+'"'+(S.coins<it.price?' aria-disabled="true"':'')+'><span class="coin"></span>'+it.price+' 購買</button>';
+    h+='</div>';
+  });
+  app.innerHTML=h+'</div>';
+}
+
+function boxView(){
+  var b=curBox(),t=tierOf(b.stars),h=topbar('週五盲盒大挑戰');
+  var pct=Math.min(100,b.stars/TIERS[2].min*100);
+  h+='<section class="boxcard">'+boxSVG(t?t.c:'#c9b8c0',false)+'<div class="bx"><h3>本週果果星</h3><div class="bigstars">'+star(true)+'<b>'+b.stars+'</b></div>'+
+    '<div class="tierbar" role="img" aria-label="本週 '+b.stars+' 顆星"><i style="width:'+pct+'%"></i>'+TIERS.map(function(x){return '<u style="left:'+(x.min/TIERS[2].min*100)+'%"></u>'}).join('')+'</div>'+
+    '<div class="tierlab">'+TIERS.map(function(x){return '<span'+(b.stars>=x.min?' class="got"':'')+'>'+x.min+'星　'+x.name+'</span>'}).join('')+'</div></div></section>';
+  var msg='';
+  if(b.opened)msg='<p class="msg">這週的盲盒已經打開囉！下週一重新累積果果星。</p>';
+  else if(b.stars<TIERS[0].min)msg='<p class="msg">再收集 '+(TIERS[0].min-b.stars)+' 顆果果星，就能領到「小扭蛋」兌換券。每答對 1 題 +1 星，完成一個單元 +3 星。</p>';
+  else if(canOpen(b))msg='<button class="next" style="--zc:var(--accent);--on-z:var(--on-accent)" data-act="openbox" data-key="'+b.key+'">打開本週盲盒（目前是「'+t.name+'」）</button>';
+  else msg='<p class="msg">已經累積到「'+t.name+'」！盲盒在每週五～週日開放，還有 '+daysToBox()+' 天。星星可以繼續累積，等級越高獎勵越大。</p><button class="secondary" data-act="early">老師／家長：今天先幫孩子開盒</button>';
+  h+=msg;
+  S.boxes.forEach(function(x){
+    if(x.key<wkKey()&&!x.opened&&x.stars>=TIERS[0].min){var tt=tierOf(x.stars);h+='<div class="boxold"><span>'+x.key.slice(5)+' 那一週的盲盒還沒開（'+x.stars+' 星，「'+tt.name+'」）</span><button class="act solid" data-act="openbox" data-key="'+x.key+'">打開</button></div>';}
+  });
+  if(V.reveal){var r=V.reveal;h+='<section class="reveal"><h3>恭喜抽到「'+esc(r.tier)+'」！</h3><p>兌換紙條上寫著：<strong>'+esc(r.name)+'</strong></p><p class="gain"><span class="coin"></span>+'+r.coins+' 金幣已放進錢包</p><p>把這個畫面給老師或家長看，換一顆實體扭蛋（裡面放有這個名字的紙條或小公仔）。編號 '+esc(r.code)+'</p></section>';}
+  h+='<h3 class="sec">兌換紙條紀錄</h3>';
+  if(!S.slips.length)h+='<p class="note" style="margin:0 0 12px">還沒有紙條。收集果果星、等到週五就能開盲盒。</p>';
+  else{h+='<ul class="slips">';for(var i=S.slips.length-1;i>=Math.max(0,S.slips.length-8);i--){var sp=S.slips[i];h+='<li><div><b>'+esc(sp.name)+'</b><br><span>'+esc(sp.date)+'　'+esc(sp.tier)+'　編號 '+esc(sp.code)+'</span></div><button class="act'+(sp.claimed?' solid':'')+'" data-act="claim" data-i="'+i+'">'+(sp.claimed?'已換到實體扭蛋':'標記已兌換')+'</button></li>';}h+='</ul>';}
+  h+='<details class="det props"><summary>老師／家長：道具準備小提醒</summary><ul><li>買幾顆市售的空白塑膠扭蛋殼，裡面放寫有果果寶寶名字的紙條（或小公仔）。</li><li>準備一本好看的活頁筆記本當作「訓練師圖鑑」，孩子每孵出一隻新寶寶，就貼上貼紙或畫下來。</li><li>孩子開盲盒後，請對照畫面上的紙條名字，把對應的扭蛋交給孩子，再按「標記已兌換」。</li></ul></details>';
+  app.innerHTML=h;
+}
+
+function dexView(){
+  var h=topbar('訓練師圖鑑'),np=PETS.filter(function(p){return S.pets[p.id]}).length,lk=ITEMS.filter(function(i){return i.slot==='look'}),nl=lk.filter(owned).length,nf=FURN.filter(furnOwned).length;
+  h+='<div class="dexsum"><div><b>'+np+' / '+PETS.length+'</b><span>果果寶寶</span></div><div><b>'+nl+' / '+lk.length+'</b><span>Yuki 造型</span></div><div><b>'+nf+' / '+FURN.length+'</b><span>小窩家具</span></div><div><b>'+S.stat.right+'</b><span>累積答對題數</span></div></div>';
+  h+='<h3 class="sec">果果寶寶</h3><div class="dexgrid">';
+  PETS.forEach(function(p){var have=!!S.pets[p.id];h+='<div class="dexc'+(have?'':' locked')+'">'+petSVG(p.id)+'<b>'+(have?esc(p.name):'？？？')+'</b><span>'+rareText(p.rare)+'</span></div>';});
+  h+='</div><h3 class="sec">Yuki 造型</h3><div class="dexgrid">';
+  lk.forEach(function(it){var have=owned(it);h+='<div class="dexc'+(have?'':' locked')+'">'+(it.svg==='custom'?'<canvas class="ycv thumbcv" width="520" height="547"></canvas>':'<img class="lookthumb" src="'+it.svg+'" alt="">')+'<b>'+(have?esc(it.name):'還沒買到')+'</b></div>';});
+  h+='</div><p class="note">想把圖鑑帶在身邊？可以準備一本活頁筆記本當作實體「訓練師圖鑑」，每遇到一隻新寶寶就貼上貼紙。</p>';
+  app.innerHTML=h;
+}
+
+function whyOf(it,i){return (it.reasons&&it.reasons[it.opts[i]])||'這個選項不符合題意。';}
+function mismatchText(it){
+  var built=G.built.map(function(c){return c.w});
+  for(var i=0;i<it.words.length;i++){
+    if(built[i]!==it.words[i])return '第 '+(i+1)+' 個字應該放「'+it.words[i]+'」，你放的是「'+(built[i]||'（沒有放）')+'」。';
+  }
+  return '';
+}
+function diffText(it){
+  var a=G.typed.toLowerCase(),b=it.answer;
+  return '你拼成「'+(G.typed||'（空白）')+'」，正確的拼法是「'+b+'」。'+(a.length!==b.length?'字母數量不一樣，要有 '+b.length+' 個字母。':'再仔細檢查每一個字母。');
+}
+function fbHTML(it){
+  var h='<div class="fb '+(G.ok?'ok':'no')+'" role="status"><b class="h">'+(G.ok?'答對了！太棒了！':(G.timedOut?'時間到了！':'沒關係，看看原因'))+'</b>';
+  if(G.lastGain)h+='<p class="gain"><span class="coin"></span>+'+G.lastGain+' 金幣</p>';
+  if(G.shieldMsg)h+='<p>'+esc(G.shieldMsg)+'</p>';
+  if(G.ok)h+='<p>水果寶寶餵了咕嚕怪一顆果果！</p>';
+  if(G.justDown)h+='<p class="gain">咕嚕怪吃飽啦，開心地拍拍肚子！</p>';
+  if(G.ok)h+='<p class="gain">果果蛋 +1 度（'+S.egg.deg+' / 5）　果果星 +1</p>';
+  h+=hatchHTML(G.hatches);
+  if(it.type==='mc'){
+    if(!G.ok)h+='<p>正確答案：<strong>'+esc(it.opts[it.a])+'</strong></p>';
+    h+='<p><b>'+(it.kind==='read'?'問題的中文：':'這句的中文：')+'</b>'+esc(it.zh)+'</p>';
+    h+='<p><b>說明：</b>'+esc(it.exp)+'</p>';
+    if(!G.ok&&G.chosen!=null)h+='<p><b>你選的「'+esc(it.opts[G.chosen])+'」不對：</b>'+esc(whyOf(it,G.chosen))+'</p>';
+    var others=[];it.opts.forEach(function(o,i){if(i!==it.a&&i!==G.chosen)others.push(i)});
+    if(others.length){h+='<p><b>'+(G.ok?'其他選項為什麼不對：':'其他選項：')+'</b></p><ul class="why">';others.forEach(function(i){h+='<li>「'+esc(it.opts[i])+'」：'+esc(whyOf(it,i))+'</li>'});h+='</ul>';}
+    if(it.passage)h+='<details class="det"><summary>看文章的中文翻譯</summary><p>'+esc(it.passage.zh)+'</p></details>';
+  }else if(it.type==='order'){
+    h+='<p><b>正確句子：</b><strong>'+esc(it.words.join(' '))+'</strong></p><p><b>這句的中文：</b>'+esc(it.zh)+'</p>';
+    if(!G.ok){var m=mismatchText(it);if(m)h+='<p><b>哪裡不對：</b>'+esc(m)+'</p>';}
+    h+='<p><b>文法小提醒：</b>'+esc(it.tip)+'</p>';
+  }else{
+    h+='<p><b>完整句子：</b><strong>'+esc(it.post)+'</strong></p><p><b>這句的中文：</b>'+esc(it.zh)+'</p><p><b>單字：</b>'+esc(it.answer)+' ＝ '+esc(it.wzh)+'</p>';
+    if(!G.ok)h+='<p><b>哪裡不對：</b>'+esc(diffText(it))+'</p>';
+  }
+  if(!G.ok&&!G.timedOut)h+='<p>已放進錯題本，可以到「錯題複習站」再試一次。</p>';
+  if(G.over)h+='<p><b>愛心用完了，這回先到這裡，再挑戰一次吧！</b></p>';
+  if(it.post)h+='<p>'+spkBtn(it.post,'再聽一次')+'</p>';
+  return h+'</div>';
+}
+
+function quiz(){
+  var it=G.items[G.i],z=zoneOf(G.zone);
+  var hp=G.maxHp?Math.max(0,G.hp/G.maxHp*100):0;
+  var h='<div style="--zc:'+z.c+'"><div class="top"><button class="ghost" data-act="go" data-v="home">‹ 地圖</button>'+
+    '<div class="progress"><div class="bar"><i style="width:'+((G.i+(G.answered?1:0))/G.items.length*100)+'%"></i></div>'+
+    '<div class="pmeta"><span>第 '+(G.i+1)+' / '+G.items.length+' 題</span><span id="timer">'+timeText()+'</span><span><span class="coin"></span>+'+G.coins+'</span><span>蛋 '+S.egg.deg+' / 5 度</span></div></div></div>';
+  h+='<div class="battle">'+avatar('s1')+'<div class="boss'+(G.hit?' hit':'')+'" style="width:'+(46+18*(G.maxHp?G.hp/G.maxHp:0))+'px">'+monster(G.bossDown,G.hit&&!G.bossDown)+'</div>'+
+    '<div class="bb"><div class="hp" role="img" aria-label="咕嚕怪還要 '+G.hp+' 顆果果才會飽"><i style="width:'+hp+'%"></i></div><div class="hpl"><span>咕嚕怪 '+(G.bossDown?'吃飽啦！':'還要餵 '+G.hp+' 顆果果')+'</span></div>'+
+    '<div class="hearts" role="img" aria-label="愛心 '+G.hearts+' 顆">';
+  for(var i=0;i<G.maxHearts;i++)h+=heart(i<G.hearts);
+  h+='</div></div><div class="combo">'+(G.streak>=2?'連對<br>'+G.streak:'')+'</div></div>';
+  if(S.challenge&&!G.answered)h+='<div class="qtime" aria-hidden="true"><i id="qbar"></i></div>';
+  h+='<div class="card">';
+  if(it.type==='mc'){
+    if(it.passage)h+='<article class="passage"><h3>'+esc(it.passage.title)+'</h3><p>'+wordsHTML(it.passage.text)+'</p>'+spkBtn(it.passage.text,'聽整篇文章')+'<div class="wcard" id="wcard" role="status">'+wcardInner()+'</div></article>';
+    h+='<h2 class="q">'+(it.kind==='read'?wordsHTML(it.q):fmtBlank(it.q))+'</h2>'+spkBtn(it.pre,it.preLabel);
+    h+='<div class="opts">';
+    it.opts.forEach(function(o,i){
+      var cls='opt';
+      if(G.answered){if(i===it.a)cls+=' right';else if(i===G.chosen)cls+=' wrong';}
+      h+='<button class="'+cls+'" data-act="pick" data-i="'+i+'"'+(G.answered?' disabled':'')+'><span class="k">'+'ABCD'.charAt(i)+'</span><span>'+esc(o)+'</span></button>';
+    });
+    h+='</div>';
+  }else if(it.type==='order'){
+    h+='<h2 class="q">把單字排成正確的句子</h2><p class="zh">'+esc(it.zh)+'</p>'+spkBtn(it.pre,it.preLabel);
+    if(!G.answered)h+='<p class="tipline">放錯了嗎？直接點那個單字，它就會回到下面，不用全部重排。</p>';
+    h+='<div class="slots'+(G.answered?(G.ok?' right':' wrong'):'')+'" aria-label="你排的句子">';
+    if(!G.built.length)h+='<span class="hint">點下面的單字，依序放到這裡</span>';
+    G.built.forEach(function(x){h+='<button class="chip placed" data-act="unplace" data-id="'+x.id+'"'+(G.answered?' disabled':'')+' aria-label="拿掉 '+esc(x.w)+'">'+esc(x.w)+'</button>';});
+    h+='</div><div class="bank">';
+    G.bank.forEach(function(x){h+='<button class="chip" data-act="place" data-id="'+x.id+'">'+esc(x.w)+'</button>';});
+    h+='</div>';
+    if(!G.answered){
+      h+='<button class="next" data-act="check"'+(G.bank.length?' disabled':'')+'>檢查答案</button>';
+      if(G.built.length)h+='<div class="tools"><button class="secondary" data-act="undo">退回最後一個</button><button class="secondary" data-act="reset">全部重排</button></div>';
+    }
+  }else{
+    var ans=it.answer,shown=esc(it.sentence).replace(/_{2,}/g,'<span class="blank">'+esc(ans.charAt(0))+'</span>');
+    h+='<h2 class="q">填入缺少的單字</h2>'+spkBtn(it.pre,it.preLabel)+'<p class="spell-sentence">'+shown+'</p>'+
+      '<p class="spell-hint">中文提示：'+esc(it.wzh)+'　（'+ans.length+' 個字母，第一個字母是 '+esc(ans.charAt(0))+'）</p>'+
+      '<input id="spell" class="field'+(G.answered?(G.ok?' right':' wrong'):'')+'" type="text" maxlength="'+ans.length+'" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(G.typed)+'" aria-label="輸入單字"'+(G.answered?' disabled':'')+'>';
+    if(!G.answered)h+='<button class="next" data-act="check">檢查答案</button>';
+  }
+  if(G.answered){
+    h+=fbHTML(it)+'<button class="next" data-act="next">'+((G.over||G.i+1>=G.items.length)?'看成績':'下一題')+' ›</button>';
+  }
+  h+='</div></div>';
+  app.innerHTML=h;
+  var f=document.getElementById('spell');if(f&&!G.answered){try{f.focus()}catch(e){}}
+}
+
+function result(){
+  var z=zoneOf(G.zone),total=G.items.length;
+  if(!G.done){
+    G.done=true;G.elapsed=Math.floor((Date.now()-G.t0)/1000);G.bonus=[];
+    if(G.bossDown)G.bonus.push(['餵飽咕嚕怪',20]);
+    if(G.right===total&&total>=4)G.bonus.push(['全部答對獎勵',30]);
+    if(has('apple')&&!G.over&&G.elapsed<=G.target)G.bonus.push(['蘋蘋蘋果：限時完成',60]);
+    G.bonus.forEach(function(b){S.coins+=b[1];G.coins+=b[1];});
+    G.endHatch=heat(1);addStars(3);S.stat.rounds++;
+    if(G.zone!=='review'){
+      var r=G.right/total,n0=r>=0.9?3:(r>=0.65?2:1);
+      if(n0>(S.best[G.zone]||0))S.best[G.zone]=n0;
+      G.stars=n0;
+    }
+    save();
+  }
+  stopTimer();
+  var msg=G.over?'愛心用完了，下次一定可以！':(G.bossDown?'餵飽咕嚕怪了！':(G.right===total?'太厲害了！':'完成挑戰，再練一次會更好！'));
+  var bonusSum=G.bonus.reduce(function(a,b){return a+b[1]},0);
+  var h='<div style="--zc:'+z.c+'"><div class="card result">'+avatar('s2')+'<div style="font-family:var(--font-display);color:var(--ink-2)">'+z.name+'</div>'+
+    '<h2>'+msg+'</h2>'+(G.zone==='review'?'':stars(G.stars))+
+    '<div class="score">答對 '+G.right+' / '+total+' 題　·　用時 '+fmtTime(G.elapsed)+(has('apple')?'（目標 '+fmtTime(G.target)+'）':'')+'</div>'+
+    '<div class="earn"><div><span>答題金幣</span><span>'+(G.coins-bonusSum)+'</span></div>';
+  G.bonus.forEach(function(b){h+='<div><span>'+esc(b[0])+'</span><span>+'+b[1]+'</span></div>';});
+  h+='<div class="sum"><span><span class="coin"></span>本回合共賺</span><span>'+G.coins+'</span></div></div>';
+  h+='<div class="earn" style="margin-top:10px"><div><span>果果星（本週）</span><span>+'+(G.right+3)+'</span></div><div><span>果果蛋</span><span>'+S.egg.deg+' / 5 度</span></div></div>'+hatchHTML(G.endHatch);
+  h+='<button class="chest" data-act="chest"'+(G.chestDone?' disabled':'')+'>'+chestSVG(!!G.chestDone)+'<b>'+(G.chestDone?'寶箱裡有 '+G.chestDone+' 金幣！':'點一下，打開寶箱')+'</b></button>';
+  if(G.wrong.length){
+    h+='<div class="review"><h3>這幾題可以再看一次</h3><ul>';
+    G.wrong.forEach(function(it){
+      if(it.type==='mc')h+='<li>'+(it.passage?esc(it.passage.title)+'：':'')+fmtBlank(it.q)+'<br>答案：<strong>'+esc(it.opts[it.a])+'</strong><br>中文：'+esc(it.zh)+'</li>';
+      else if(it.type==='order')h+='<li>'+esc(it.zh)+'<br>答案：<strong>'+esc(it.words.join(' '))+'</strong></li>';
+      else h+='<li>'+esc(it.sentence)+'<br>答案：<strong>'+esc(it.answer)+'</strong>（'+esc(it.wzh)+'）<br>中文：'+esc(it.zh)+'</li>';
+    });
+    h+='</ul></div><button class="next" data-act="retry">馬上重測這 '+G.wrong.length+' 題</button>';
+  }
+  if(G.zone==='review'){if(S.wrong.length)h+='<button class="'+(G.wrong.length?'secondary':'next')+'" data-act="start" data-z="review">再複習一回（錯題本剩 '+S.wrong.length+' 題）</button>';}
+  else h+='<button class="'+(G.wrong.length?'secondary':'next')+'" data-act="start" data-z="'+z.id+'">再玩一次</button>';
+  h+='<button class="secondary" data-act="go" data-v="shop">用金幣去逛商店</button><button class="secondary" data-act="go" data-v="home">回到地圖</button></div></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+}
+
+/* ================= 流程 ================= */
+function qLimit(it){return it.kind==='read'?40:(it.type==='order'||it.type==='spell'?35:20);}
+function prepare(){
+  var it=G.items[G.i];
+  G.answered=false;G.chosen=null;G.ok=null;G.typed='';G.built=[];G.bank=[];G.lastGain=0;G.hit=false;G.shieldMsg='';G.justDown=false;G.timedOut=false;G.word=null;G.hatches=[];
+  if(it.type==='order')G.bank=shuffle(it.words.map(function(w,i){return {w:w,id:i}}));
+  G.qMs=qLimit(it)*1000;G.qEnd=Date.now()+G.qMs;
+}
+function begin(zone,idList,isRetry){
+  var list=idList||pickIds(zone);
+  if(!list.length){go('home');return;}
+  var items=list.map(makeItem);
+  var hearts=5+(has('lemon')?1:0);
+  G={zone:isRetry?'review':zone,items:items,i:0,streak:0,right:0,coins:0,wrong:[],t0:Date.now(),done:false,
+     hearts:hearts,maxHearts:hearts,maxHp:Math.ceil(items.length*0.6),hp:Math.ceil(items.length*0.6),bossDown:false,shield:false,over:false};
+  G.target=items.length*(zone==='read'?35:20);
+  prepare();V.view='quiz';
+  stopTimer();
+  timerId=setInterval(function(){
+    if(!G||G.done||V.view!=='quiz')return;
+    var el=document.getElementById('timer');if(el)el.textContent=timeText();
+    if(S.challenge&&!G.answered){
+      var left=G.qEnd-Date.now(),bar=document.getElementById('qbar');
+      if(bar)bar.style.width=Math.max(0,left/G.qMs*100)+'%';
+      if(left<=0){var f=document.getElementById('spell');if(f)G.typed=f.value.trim();finish(false,true);}
+    }
+  },200);
+  quiz();window.scrollTo(0,0);
+}
+function reward(it,ok){
+  var amt=0;
+  if(ok){
+    amt=10;
+    if(has('orange'))amt+=2;
+    if(has('cherry')&&G.streak>=3)amt+=4;
+    if(has('banana')&&it.kind==='vocab')amt+=4;
+    if(has('peach')&&it.kind==='cloze')amt+=5;
+    if(has('strawberry')&&it.kind==='read')amt+=6;
+    if(has('grape')&&it.kind==='write')amt+=5;
+    if(S.challenge)amt+=5;
+    if(G.streak>=3)amt+=3;
+    if(has('watermelon'))amt=Math.round(amt*1.5);
+  }else if(has('kiwi'))amt=3;
+  return amt;
+}
+function finish(ok,timedOut){
+  var it=G.items[G.i];
+  if(G.answered)return;
+  G.answered=true;G.ok=ok;G.timedOut=!!timedOut;
+  if(ok){
+    G.right++;G.streak++;G.hit=true;
+    if(G.hp>0){G.hp--;if(G.hp===0&&!G.bossDown){G.bossDown=true;G.justDown=true;}}
+    S.wrong=S.wrong.filter(function(x){return x!==it.id});
+  }else{
+    G.streak=0;G.wrong.push(it);if(S.wrong.indexOf(it.id)<0)S.wrong.push(it.id);
+    if(has('blueberry')&&!G.shield){G.shield=true;G.shieldMsg='綠綠幫你擋住了，愛心沒有減少！';}
+    else G.hearts--;
+    if(G.hearts<=0)G.over=true;
+  }
+  G.lastGain=reward(it,ok);G.coins+=G.lastGain;S.coins+=G.lastGain;
+  if(ok){S.stat.right++;addStars(1);G.hatches=heat(1);}
+  save();quiz();
+  if(S.auto&&it.post)say(it.post);
+}
+
+/* ================= 事件 ================= */
+app.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act;
+  if(a==='say')return say(b.dataset.t);
+  if(a==='go')return go(b.dataset.v);
+  if(a==='start')return begin(b.dataset.z);
+  if(a==='toggle'){S[b.dataset.k]=!S[b.dataset.k];save();return home();}
+  if(a==='tab'){V.tab=b.dataset.t;V.msg='';return shop();}
+  if(a==='equip'){equip(b.dataset.id);save();V.msg='';return shop();}
+  if(a==='buy'){
+    var it0=ITEM[b.dataset.id];
+    if(S.coins<it0.price){V.msg='金幣還差 '+(it0.price-S.coins)+' 個，再去闖關賺一些吧！';return shop();}
+    S.coins-=it0.price;S.owned[it0.id]=true;equip(it0.id);save();V.msg='買到「'+it0.name+'」，已經幫 Yuki 穿上。';return shop();
+  }
+  if(a==='petteam'){
+    var id=b.dataset.id,idx=S.team.indexOf(id);
+    if(idx>=0){if(S.team.length>1){S.team.splice(idx,1);V.msg='';}else V.msg='隊伍裡至少要留一位夥伴喔。';}
+    else if(S.team.length>=3)V.msg='隊伍滿了，先讓一位夥伴休息吧。';
+    else{S.team.push(id);V.msg='';}
+    save();return petsView();
+  }
+  if(a==='rtab'){V.rtab=b.dataset.t;V.msg='';return roomView();}
+  if(a==='tocustom'){S.eq.look='lk-custom';save();V.msg='';return shop();}
+  if(a==='furnbuy'){var f0=FITEM[b.dataset.id];if(S.coins<f0.price){V.msg='金幣還差 '+(f0.price-S.coins)+' 個，再去闖關賺一些吧！';return roomView();}S.coins-=f0.price;S.furn[f0.id]=true;S.room[f0.slot]=f0.id;save();V.msg='買到「'+f0.name+'」，已經擺進小窩。';return roomView();}
+  if(a==='furnequip'){var f1=FITEM[b.dataset.id];if(S.room[f1.slot]===f1.id)delete S.room[f1.slot];else S.room[f1.slot]=f1.id;save();V.msg='';return roomView();}
+  if(a==='openbox'){var bx=S.boxes.filter(function(x){return x.key===b.dataset.key})[0];if(bx&&canOpen(bx)){V.reveal=openBox(bx);save();}return boxView();}
+  if(a==='early'){S.early=wkKey();save();V.msg='已經解鎖，這週可以開盒了。';return boxView();}
+  if(a==='claim'){var sp=S.slips[+b.dataset.i];if(sp){sp.claimed=!sp.claimed;save();}return boxView();}
+  if(!G)return;
+  if(a==='word')return showWord(b.dataset.w);
+  var it=G.items[G.i];
+  if(a==='chest'){
+    if(G.chestDone)return;
+    var amt=(10+Math.floor(Math.random()*31))*(has('pineapple')?2:1);
+    G.chestDone=amt;G.coins+=amt;S.coins+=amt;G.bonus.push(['寶箱',amt]);save();return result();
+  }
+  if(a==='retry')return begin('review',G.wrong.map(function(x){return x.id}),true);
+  if(a==='pick'&&!G.answered){G.chosen=+b.dataset.i;return finish(G.chosen===it.a);}
+  if(a==='place'&&!G.answered){
+    var pid=+b.dataset.id,x=G.bank.filter(function(c){return c.id===pid})[0];
+    G.bank=G.bank.filter(function(c){return c.id!==pid});G.built.push(x);return quiz();
+  }
+  if(a==='unplace'&&!G.answered){
+    var uid=+b.dataset.id,y=G.built.filter(function(c){return c.id===uid})[0];
+    G.built=G.built.filter(function(c){return c.id!==uid});G.bank.push(y);return quiz();
+  }
+  if(a==='undo'&&!G.answered){var last=G.built.pop();if(last)G.bank.push(last);return quiz();}
+  if(a==='reset'&&!G.answered){G.bank=G.bank.concat(G.built);G.built=[];return quiz();}
+  if(a==='check'&&!G.answered){
+    if(it.type==='order')return finish(G.built.map(function(c){return c.w}).join(' ')===it.words.join(' '));
+    var f=document.getElementById('spell');var v=(f?f.value:'').trim().toLowerCase();
+    if(!v){try{f.focus()}catch(err){}return;}
+    G.typed=f.value.trim();return finish(v===it.answer.toLowerCase());
+  }
+  if(a==='next'){
+    if(G.over||G.i+1>=G.items.length){V.view='result';return result();}
+    G.i++;prepare();quiz();window.scrollTo(0,0);
+  }
+});
+app.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.id==='spell'){e.preventDefault();var btn=app.querySelector('[data-act="check"]');if(btn)btn.click();}
+});
+home();
+})();
+</script>
+
+</body></html>
