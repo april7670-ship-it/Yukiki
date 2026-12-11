@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>數學精靈抓抓樂</title>
+<meta name="claude:search" content="給國小三年級的抓精靈數學遊戲，涵蓋南一版三上各單元與奧林匹克常見易錯題。每題會出現野生的原創數學精靈，答對就丟出捕捉球收服牠，答錯精靈會逃走，黑板再用粉筆線條一步步畫出圖解。有分單元挑戰、限時考試衝刺、錯題複習和精靈圖鑑。">
+<style>
+/* VOICE: 熱鬧但清楚的教室遊戲，給三年級小朋友
+   IDEA: 教室黑板＋考卷，老師用粉筆一筆一筆畫圖解
+   PICTURE: 會自己畫線的黑板動畫，就是遊戲的主畫面
+   COLOUR/TYPE: 黑板綠為底、粉筆白黃粉、考卷白；Huninn 圓體
+   LAYOUT: 首頁＝黑板示範＋三種模式；遊戲頁＝題目卡在上、黑板在下 */
+:root{color-scheme:light dark;--g:light-dark(#1f4037,#13281f);--g2:light-dark(#295246,#1c382d);--pp:light-dark(#fffdf6,#1f2b27);--ink:light-dark(#1b2622,#eef0e8);--mut:light-dark(#5b6a64,#a9b6b0);--y:#ffd23f;--pk:#ff8f7a;--ok:#2f9e6a;--ch:#f3f1e7;--f:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:var(--ch);font:17px/1.6 var(--f);overflow-x:clip}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0}
+button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header svg{width:58px;height:58px;flex:none}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:400;text-wrap:balance}
+.sub{margin:2px 0 0;color:#cfe0d8;font-size:15px}
+.stats{margin-left:auto;display:flex;gap:8px}
+.pill{background:rgba(255,255,255,.1);border-radius:99px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.pill b{color:var(--y);font-weight:400}
+</style>
+<div class="wrap">
+<header>
+  <svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="36" rx="20" ry="21" fill="#8a5a3b"/><ellipse cx="30" cy="42" rx="12" ry="13" fill="#e9c79a"/><circle cx="22" cy="30" r="8" fill="#fff"/><circle cx="38" cy="30" r="8" fill="#fff"/><circle cx="23" cy="31" r="3.5" fill="#1b2622"/><circle cx="37" cy="31" r="3.5" fill="#1b2622"/><path d="M27 37l3 4 3-4z" fill="#ffb020"/><path d="M10 14l20-8 20 8-20 8z" fill="#1b2622"/><path d="M44 16v9" stroke="#ffd23f" stroke-width="2"/></svg>
+  <div><h1>數學精靈抓抓樂</h1><p class="sub">南一版三上＋奧林匹克易錯題｜答對就丟出捕捉球收服精靈</p></div>
+  <div class="stats"><span class="pill">收服 <b id="sStar">0</b> 隻</span><span class="pill">錯題本 <b id="sWrong">0</b></span></div>
+</header>
+</div>
+
+<style>
+.board{background:radial-gradient(120% 90% at 30% 20%,#2f5a4d,#1d3d33 70%);border:10px solid #8a5a3b;border-radius:14px;box-shadow:0 10px 0 rgba(0,0,0,.25),inset 0 0 40px rgba(0,0,0,.35);padding:12px 14px 10px;color:var(--ch)}
+.board .dq{font-size:16px;color:#e6efe9;min-height:1.6em;margin-bottom:4px}
+.board svg{display:block;width:100%;aspect-ratio:400/220;font-family:var(--f)}
+.board .d{fill:none;stroke:var(--c,#f3f1e7);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:dr .8s ease-out forwards}
+.board .t,.board .f{fill:var(--c,#f3f1e7);opacity:0;animation:fd .45s forwards}
+.board .a{--c:#ff8f7a}.board .b{--c:#ffd75e}.board .w{stroke-width:8}.board .sh{fill:rgba(255,143,122,.45)}
+.board .old *{animation:none!important;stroke-dashoffset:0;opacity:1}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes fd{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.board .d{stroke-dashoffset:0}.board .t,.board .f{opacity:1}}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.ctl button{background:rgba(255,255,255,.12);color:var(--ch);padding:0 14px}
+.ctl .pp{background:var(--y);color:#1b2622;min-width:76px}
+.dots{display:flex;gap:5px;margin-left:auto}.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:var(--y)}
+.cap{margin:8px 0 2px;font-size:17px;color:#fff;min-height:2.8em}
+</style>
+
+<style>
+#home .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,32px);align-items:start}
+@media(max-width:860px){#home .grid{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;background:var(--y);color:#1b2622;border-radius:6px;padding:0 8px;font-size:14px;margin-bottom:6px}
+.modes{display:grid;gap:12px}
+.mode{background:var(--pp);color:var(--ink);text-align:left;padding:16px 18px;border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.25);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;transition:transform .15s}
+.mode:hover{transform:translateY(-2px)}
+.mode .ic{grid-row:span 2;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;color:#1b2622}
+.mode b{font-size:21px;font-weight:400}.mode small{color:var(--mut);font-size:15px}
+h2{font-size:22px;font-weight:400;margin:26px 0 10px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.unit{background:var(--g2);color:var(--ch);text-align:left;padding:10px 14px;border:2px solid rgba(255,255,255,.12)}
+.unit span{display:block;font-size:13px;color:#b9cfc6}.unit em{font-style:normal;color:var(--y);font-size:13px}.unit.clr{border-color:var(--ok)}
+.unit:hover{border-color:var(--y)}
+.note{font-size:14px;color:#b9cfc6;margin-top:14px}
+</style>
+<main class="wrap" id="home" style="padding-top:0">
+  <div class="grid">
+    <section>
+      <span class="tag">易錯題圖解示範</span>
+      <div class="board" id="demo"><div class="dq"></div><svg viewBox="0 0 400 220"></svg><div class="ctl"><button class="pv">上一步</button><button class="pp">播放</button><button class="nx">下一步</button><span class="dots"></span></div><p class="cap"></p></div>
+    </section>
+    <section>
+      <h2 style="margin-top:0">分單元挑戰</h2>
+      <div class="units" id="units"></div>
+      <h2>綜合模式</h2>
+      <div class="modes">
+        <button class="mode" data-m="sprint"><span class="ic" style="background:var(--y)">⏱</span><b>考試衝刺</b><small>隨機 10 題・限時 6 分鐘・像真的期末考</small></button>
+        <button class="mode" data-m="review"><span class="ic" style="background:var(--pk)">✎</span><b>錯題複習</b><small id="revInfo">答錯的題目會自動收進錯題本</small></button>
+        <button class="mode" data-m="all"><span class="ic" style="background:#9fd8c0">✦</span><b>全部挑戰</b><small>25 題全部練一次，每題都有圖解</small></button>
+      </div>
+      <p class="note">每一關都要全對才算過關，過關的精靈會進化戴上皇冠。答錯時，黑板會用粉筆線條一步一步畫給你看；按「上一步／下一步」可以自己慢慢看。</p>
+    </section>
+  </div>
+  <h2>數學精靈圖鑑</h2>
+  <div class="dex" id="dex"></div>
+  <p class="note" id="priv">隱私說明：這個遊戲不需要登入、不收集姓名或任何個人資料，也不會把答題紀錄傳到網路上。收服的精靈、錯題本和過關紀錄只存在這台裝置的瀏覽器裡。<button class="unit" id="wipe" style="display:inline-block;margin-left:6px;padding:0 12px">清除這台裝置的紀錄</button></p>
+</main>
+
+<style>
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.dx{background:var(--pp);color:var(--ink);border-radius:16px;padding:10px 12px 12px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.dx svg{width:96px;height:96px;display:block;margin:0 auto}
+.dx b{display:block;font-weight:400;font-size:18px}.dx small{color:var(--mut);font-size:13px}
+.dx.no{background:var(--g2);color:#b9cfc6}
+.field{position:relative;height:clamp(190px,30vw,240px);border-radius:18px;overflow:hidden;margin-bottom:14px;background:linear-gradient(#9fe0ff 0,#c9f0ff 45%,#7ccf6b 45%,#4fae52 100%);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.field::before{content:"";position:absolute;right:6%;bottom:8%;width:42%;height:18%;border-radius:50%;background:#3f9447}
+.field::after{content:"";position:absolute;left:4%;bottom:3%;width:30%;height:12%;border-radius:50%;background:#3f9447}
+.field .mon{position:absolute;right:12%;bottom:10%;width:clamp(110px,20vw,150px);aspect-ratio:1;z-index:1}
+.field .mon svg,.field .ball svg{width:100%;height:100%;display:block}
+.field .ball{position:absolute;left:12%;bottom:6%;width:46px;height:46px;z-index:2}
+.field .msg{position:absolute;left:12px;top:10px;right:12px;background:rgba(255,255,255,.92);color:#1b2622;border-radius:12px;padding:6px 12px;font-size:17px;border:3px solid #1b2622;max-width:340px}
+.idle{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+.catch{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.catch svg{width:54px;height:54px}
+#play{max-width:860px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar .back{background:rgba(255,255,255,.12);color:var(--ch);padding:0 14px}
+.prog{flex:1 1 160px;height:10px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}.prog i{display:block;height:100%;background:var(--y);transition:width .3s}
+#tm{font-size:20px;color:var(--y);white-space:nowrap}
+.card{background:var(--pp);color:var(--ink);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.card .top{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:14px}
+.card .top span:last-child{background:#e6f2ec;color:#1f4037;border-radius:6px;padding:0 8px}
+#qt{font-size:clamp(20px,3.2vw,25px);line-height:1.45;margin:10px 0 16px}
+#op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){#op{grid-template-columns:minmax(0,1fr)}}
+.op{background:light-dark(#f1efe6,#2b3a35);color:var(--ink);text-align:left;padding:10px 14px;font-size:18px;border:2px solid transparent}
+.op:hover{border-color:var(--y)}
+.op.ok{background:var(--ok);color:#fff}.op.no{background:#d9534f;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.hint{background:transparent;color:var(--ink);border:2px dashed var(--mut);padding:0 14px}
+.go{background:var(--y);color:#1b2622;padding:0 22px;font-size:18px}
+#fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:light-dark(#fff3d1,#3a3420)}
+#fb b{font-size:20px;font-weight:400}#fb p{margin:4px 0 0}
+#pb{margin-top:18px}
+</style>
+<main class="wrap" id="play" hidden>
+  <div class="bar"><button class="back" id="quit">回首頁</button><div class="prog"><i id="pg"></i></div><span id="tm" hidden></span></div>
+  <div class="field" id="field"><div class="msg" id="fmsg"></div><div class="mon idle" id="mon"></div><div class="ball" id="ball"></div></div>
+  <div class="card">
+    <div class="top"><span id="qn"></span><span id="qu"></span></div>
+    <div id="qt"></div>
+    <div id="op"></div>
+    <div id="fb" hidden><b id="fbT"></b><p id="fbP"></p></div>
+    <div class="row"><button class="hint" id="hint">看圖解提示</button><button class="go" id="next" hidden>下一題</button></div>
+  </div>
+  <div class="board" id="pb" hidden><div class="dq"></div><svg viewBox="0 0 400 220"></svg><div class="ctl"><button class="pv">上一步</button><button class="pp">播放</button><button class="nx">下一步</button><span class="dots"></span></div><p class="cap"></p></div>
+</main>
+
+<style>
+#done{max-width:860px}
+.big{font-size:clamp(44px,9vw,72px);line-height:1;color:var(--y)}
+.wl{display:grid;gap:8px;margin:12px 0}
+.wl button{background:var(--g2);color:var(--ch);text-align:left;padding:10px 14px;border:2px solid rgba(255,255,255,.12)}
+.wl button.on{border-color:var(--y)}
+</style>
+<main class="wrap" id="done" hidden>
+  <div class="card">
+    <div class="top"><span id="dMode"></span><span id="dTime"></span></div>
+    <p class="big" id="dScore"></p>
+    <p id="dMsg" style="margin:6px 0 0"></p>
+    <div class="catch" id="dCatch"></div>
+    <div class="row"><button class="go" id="again">再玩一次</button><button class="go" id="nextU" hidden>下一關</button><button class="hint" id="toRev">去錯題複習</button><button class="hint" id="home2">回首頁</button></div>
+  </div>
+  <h2 id="dWh">答錯的題目：點一下看圖解</h2>
+  <div class="wl" id="dW"></div>
+  <div class="board" id="db" hidden><div class="dq"></div><svg viewBox="0 0 400 220"></svg><div class="ctl"><button class="pv">上一步</button><button class="pp">播放</button><button class="nx">下一步</button><span class="dots"></span></div><p class="cap"></p></div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const L=(a,b,c,d,k='')=>`<line class="d ${k}" x1="${a}" y1="${b}" x2="${c}" y2="${d}" pathLength="1"/>`;
+const P=(d,k='')=>`<path class="d ${k}" d="${d}" pathLength="1"/>`;
+const R=(x,y,w,h,k='')=>`<rect class="d ${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" pathLength="1"/>`;
+const C=(x,y,r,k='')=>`<circle class="d ${k}" cx="${x}" cy="${y}" r="${r}" pathLength="1"/>`;
+const D=(x,y,r=5,k='')=>`<circle class="f ${k}" cx="${x}" cy="${y}" r="${r}"/>`;
+const S=(x,y,w,h)=>`<rect class="f sh" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const T=(x,y,s,k='',z=18)=>`<text class="t ${k}" x="${x}" y="${y}" font-size="${z}" text-anchor="middle">${s}</text>`;
+const H=(x1,x2,y,k='a',h=30)=>P(`M${x1} ${y} Q${(x1+x2)/2} ${y-h} ${x2} ${y}`,k);
+const rg=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const brace=(x1,x2,y,dir)=>{const m=(x1+x2)/2,e=y+14*dir,t=y+26*dir;return P(`M${x1} ${y} Q${x1} ${e} ${x1+20} ${e} L${m-20} ${e} Q${m} ${e} ${m} ${t} Q${m} ${e} ${m+20} ${e} L${x2-20} ${e} Q${x2} ${e} ${x2} ${y}`)};
+const UN={u1:'數到10000',u2:'四位數的加減',u3:'乘法',u4:'幾毫米',u5:'角、正方形和長方形',u6:'除法',u7:'找規律',u8:'分數',u9:'圓',u10:'奧林匹克'};
+const box=k=>{const x=20+95*(k%4),y=40+80*Math.floor(k/4);return [x,y]};
+const boat=(k,n,c='')=>{const[x,y]=box(k);return [P(`M${x} ${y} L${x+80} ${y} L${x+68} ${y+40} L${x+12} ${y+40} Z`,c),...rg(n,j=>D(x+16+12*j,y+18,5,c))]};
+const blk=k=>12+k*48;
+const shp=(i,x,k='')=>[C(x,100,14,k),P(`M${x} 86 L${x+15} 113 L${x-15} 113 Z`,k),R(x-13,87,26,26,k)][i%3];
+const fl=f=>190-38*(f-1);
+const Q=[
+{id:'n1',u:'u1',q:'「4 個千、0 個百、7 個十和 12 個一」合起來是多少？',o:['4082','40712','4712','4072'],t:'12 個一已經超過 9，要「滿十進一」，十位會變多 1。',s:[
+ ['先畫定位板：千、百、十、一',[R(40,30,320,130),L(120,30,120,160),L(200,30,200,160),L(280,30,280,160),L(40,70,360,70),T(80,58,'千'),T(160,58,'百'),T(240,58,'十'),T(320,58,'一')]],
+ ['把數放進去：一位放了 12，超過 9 了！',[T(80,112,'4','',30),T(160,112,'0','',30),T(240,112,'7','',30),T(320,112,'12','a',30)]],
+ ['滿十進一：12 個一 = 1 個十 + 2 個一',[P('M318 125 Q282 178 248 130','a'),P('M248 130 l1 12 M248 130 l11 6','a'),T(290,198,'10 個一 → 1 個十','a',15)]],
+ ['十位 7+1 = 8，一位剩 2，答案 4082',[L(226,96,254,80,'a'),L(298,96,342,80,'a'),T(240,150,'8','b',22),T(320,150,'2','b',22),T(80,200,'= 4082','b',22)]]]},
+{id:'n2',u:'u1',q:'數線上每一小格是 10。從 2000 往右數 7 格，是多少？',o:['2070','2007','2700','2017'],t:'先看清楚「一格代表多少」，一格是 10，不是 1。',s:[
+ ['畫數線，起點是 2000，一格 = 10',[L(25,130,375,130),...rg(9,i=>L(40+40*i,122,40+40*i,138)),T(40,162,'2000','',15),T(330,60,'一格 = 10','b',16)]],
+ ['往右跳 7 格',[...rg(7,i=>H(40+40*i,80+40*i,120)),...rg(7,i=>T(60+40*i,98,i+1,'a',13))]],
+ ['7 格 × 10 = 70，2000 + 70 = 2070',[D(320,130,7,'b'),T(320,162,'2070','b',16),T(200,205,'7 × 10 = 70　2000 + 70 = 2070','',15)]]]},
+{id:'n3',u:'u2',q:'3002 − 1458 = ？',o:['1544','2456','1644','1554'],t:'被減數中間有連續的 0，要一路往前借，借過的 0 會變成 9。',s:[
+ ['列直式：個位對齊',[...['3','0','0','2'].map((c,i)=>T(190+40*i,75,c,'',26)),T(150,115,'−','',26),...['1','4','5','8'].map((c,i)=>T(190+40*i,115,c,'',26)),L(140,128,330,128)]],
+ ['一位 2 不夠減 8，十位、百位都是 0，一路借到千位',[...rg(4,i=>L(180+40*i,72,200+40*i,56,'a')),...['2','9','9','12'].map((c,i)=>T(190+40*i,40,c,'a',16))]],
+ ['12−8=4、9−5=4、9−4=5、2−1=1，答案 1544',[...['1','5','4','4'].map((c,i)=>T(190+40*i,165,c,'b',26))]]]},
+{id:'n4',u:'u2',q:'媽媽帶了 5000 元，買了 1280 元和 2350 元的東西，還剩多少元？',o:['1370','3630','1470','2370'],t:'先把「花掉的」合起來，再從全部減掉；不要只減一樣。',s:[
+ ['先畫出全部的錢：5000 元',[R(40,90,320,44),brace(40,360,82,-1),T(200,46,'5000 元')]],
+ ['畫出買的兩樣東西',[L(122,90,122,134,'b'),L(272,90,272,134,'b'),T(81,118,'1280','',15),T(197,118,'2350','',15)]],
+ ['剩下的就是 ？',[R(275,93,82,38,'a'),T(316,119,'？','a',20),T(200,178,'1280 + 2350 = 3630','',16),T(200,206,'5000 − 3630 = 1370','b',17)]]]},
+{id:'n5',u:'u3',q:'307 × 4 = ？',o:['1228','1208','1288','128'],t:'十位 0 × 4 = 0，但別忘了加上一位進上來的 2。',s:[
+ ['列直式',[T(230,70,'3','',26),T(270,70,'0','',26),T(310,70,'7','',26),T(200,110,'×','',26),T(310,110,'4','',26),L(170,124,330,124)]],
+ ['一位：7 × 4 = 28，寫 8，進 2 到十位',[T(310,162,'8','b',26),T(270,40,'2','a',15)]],
+ ['十位：0 × 4 = 0，再加進位的 2 = 2',[C(270,35,11,'a'),T(270,162,'2','b',26)]],
+ ['百位：3 × 4 = 12，答案 1228',[T(230,162,'2','b',26),T(190,162,'1','b',26)]]]},
+{id:'n6',u:'u3',q:'每排種 8 棵樹，種了 7 排，又多種了 5 棵。一共種了幾棵？',o:['61','56','51','60'],t:'先算「幾個幾」：8 棵 × 7 排，最後別忘了加上多種的 5 棵。',s:[
+ ['每排 8 棵，有 7 排',[...rg(56,i=>D(60+22*(i%8),30+20*Math.floor(i/8),6)),T(310,95,'8 棵 × 7 排','',16)]],
+ ['又多種 5 棵',[...rg(5,i=>D(60+22*i,182,6,'a')),T(310,187,'再多 5 棵','a',16)]],
+ ['8 × 7 = 56，56 + 5 = 61',[T(200,213,'8 × 7 = 56　56 + 5 = 61','b',17)]]]},
+{id:'n7',u:'u4',q:'鉛筆左端對齊尺上的 2 公分，右端在 9 公分 3 毫米。鉛筆長幾毫米？',o:['73','93','83','703'],t:'鉛筆不是從 0 開始量，要用「終點 − 起點」。',s:[
+ ['這是一把尺：1 公分 = 10 毫米',[R(14,110,372,50),...rg(101,i=>L(20+3.6*i,110,20+3.6*i,110+(i%10?7:20))),...rg(11,i=>T(20+36*i,152,i,'',13))]],
+ ['鉛筆從 2 公分開始，不是從 0！',[P('M92 72 L330 72 L355 87 L330 102 L92 102 Z','b'),L(92,102,92,128,'a'),L(354.8,102,354.8,128,'a')]],
+ ['9 公分 3 毫米 − 2 公分 = 7 公分 3 毫米 = 73 毫米',[T(223,55,'9公分3毫米 − 2公分','a',15),T(200,200,'7 公分 3 毫米 = 73 毫米','b',18)]]]},
+{id:'n8',u:'u4',q:'4 公分 6 毫米 + 38 毫米 = ？',o:['8 公分 4 毫米','7 公分 4 毫米','84 公分','8 公分 14 毫米'],t:'單位不一樣不能直接加，先全部換成毫米；10 毫米 = 1 公分。',s:[
+ ['先把 4 公分 6 毫米換成 46 毫米',[R(32,80,184,36,'b'),T(124,104,'46 毫米','',15)]],
+ ['再接上 38 毫米',[R(216,80,152,36,'a'),T(292,104,'38 毫米','a',15)]],
+ ['合起來 84 毫米 = 8 公分 4 毫米',[brace(32,368,128,1),T(200,182,'46 + 38 = 84 毫米','',17),T(200,208,'84 毫米 = 8 公分 4 毫米','b',17)]]]},
+{id:'n9',u:'u5',q:'長方形的長是 9 公分、寬是 4 公分，周長是幾公分？',o:['26','13','36','22'],t:'周長是「繞一圈」四條邊加起來，不是長 + 寬，也不是長 × 寬。',s:[
+ ['長方形：對邊一樣長',[L(80,50,320,50),L(320,50,320,157),L(320,157,80,157),L(80,157,80,50),T(200,40,'9 公分','',15),T(358,108,'4 公分','',15)]],
+ ['繞一圈：四條邊都要算',[L(80,50,320,50,'a'),L(320,50,320,157,'a'),L(320,157,80,157,'a'),L(80,157,80,50,'a'),T(200,180,'9 公分','a',15),T(44,108,'4 公分','a',15)]],
+ ['9 + 4 + 9 + 4 = 26 公分',[T(200,210,'9 + 4 + 9 + 4 = 26 公分','b',18)]]]},
+{id:'n10',u:'u5',q:'正方形的周長是 32 公分，邊長是幾公分？',o:['8','16','4','128'],t:'正方形有 4 條一樣長的邊，周長要「平分成 4 份」。',s:[
+ ['正方形：四條邊一樣長',[L(140,30,260,30),L(260,30,260,150),L(260,150,140,150),L(140,150,140,30)]],
+ ['把周長 32 公分平分成 4 份',[L(40,185,360,185,'a'),...rg(5,i=>L(40+80*i,177,40+80*i,193,'a')),T(200,170,'32 公分','a',15)]],
+ ['32 ÷ 4 = 8，邊長 8 公分',[...rg(4,i=>T(80+80*i,212,'8','b',16)),T(200,22,'8','b',16),T(276,96,'8','b',16),T(124,96,'8','b',16),T(200,96,'32 ÷ 4 = 8','b',17)]]]},
+{id:'n11',u:'u6',q:'37 個人要搭船，每艘船最多坐 5 人，至少要幾艘船？',o:['8','7','7 餘 2','9'],t:'37 ÷ 5 = 7 餘 2，剩下的 2 個人也要坐船，所以要再多 1 艘。',s:[
+ ['每艘坐 5 人：7 艘坐了 35 人',rg(7,k=>boat(k,5)).flat()],
+ ['還剩 2 人，也要一艘船！',boat(7,2,'a')],
+ ['37 ÷ 5 = 7 餘 2，7 + 1 = 8 艘',[T(200,205,'37 ÷ 5 = 7 餘 2 → 7 + 1 = 8 艘','b',17)]]]},
+{id:'n12',u:'u6',q:'47 ÷ 6 的答案是哪一個？',o:['7 餘 5','6 餘 11','8 餘 1','7 餘 4'],t:'餘數一定要比除數小；6 餘 11 的餘數比 6 大，表示還能再分一組。',s:[
+ ['畫出 47 個',rg(47,n=>{const k=Math.floor(n/6),j=n%6;return D(blk(k)+10+14*(j%3),70+16*Math.floor(j/3),5)})],
+ ['每 6 個圈成一組：圈出 7 組',[...rg(7,k=>R(blk(k)+1,56,40,46,'b')),...rg(7,k=>T(blk(k)+21,125,k+1,'b',13))]],
+ ['剩下 5 個不夠再分一組 → 7 餘 5',[...rg(5,j=>D(blk(7)+10+14*(j%3),70+16*Math.floor(j/3),5,'a')),T(blk(7)+21,125,'剩 5','a',13),T(200,175,'47 ÷ 6 = 7 餘 5','b',18),T(200,205,'餘數 5 比除數 6 小 ✓','',15)]]]},
+{id:'n13',u:'u7',q:'找規律：3、7、11、15、□、23，□ 是多少？',o:['19','18','20','17'],t:'先找出每次加多少，再檢查最後一個數對不對。',s:[
+ ['把數排好',[...rg(6,i=>R(30+60*i,110,44,40)),...['3','7','11','15','','23'].map((c,i)=>T(52+60*i,138,c,'',20))]],
+ ['每次都 +4',[...rg(5,i=>H(52+60*i,112+60*i,106,'a',34)),...rg(5,i=>T(82+60*i,84,'+4','a',14))]],
+ ['15 + 4 = 19，19 + 4 = 23 ✓',[T(292,138,'19','b',20),T(200,200,'15 + 4 = 19','b',17)]]]},
+{id:'n14',u:'u7',q:'圖形照「○ △ □ ○ △ □ …」排下去，第 20 個是什麼？',o:['△','○','□','看不出來'],t:'3 個一組重複，用 20 ÷ 3 看餘數；餘 2 就是每組的第 2 個。',s:[
+ ['○ △ □ 一直重複',rg(9,i=>shp(i,40+40*i))],
+ ['3 個一組',[...rg(3,g=>R(22+120*g,78,116,44,'b')),...rg(3,g=>T(80+120*g,145,`第${g+1}組`,'b',13))]],
+ ['20 ÷ 3 = 6 組餘 2 → 每組第 2 個：△',[shp(1,80,'a'),T(200,180,'20 ÷ 3 = 6 組 餘 2','b',17),T(200,207,'餘 2 → 每組的第 2 個：△','a',16)]]]},
+{id:'n15',u:'u8',q:'1/3 和 1/5，哪一個比較大？',o:['1/3','1/5','一樣大','不能比'],t:'同一個東西，分母越大切得越多份，每一份就越小。',s:[
+ ['兩條一樣長的紙條',[R(60,50,280,40),R(60,130,280,40)]],
+ ['一條分 3 份，一條分 5 份',[...rg(2,i=>L(60+93.3*(i+1),50,60+93.3*(i+1),90,'b')),...rg(4,i=>L(60+56*(i+1),130,60+56*(i+1),170,'b'))]],
+ ['各拿 1 份：1/3 比 1/5 長',[S(62,52,89,36),S(62,132,52,36),T(370,77,'1/3','a',17),T(370,157,'1/5','a',17),T(200,207,'分母越大，每份越小','b',16)]]]},
+{id:'n16',u:'u8',q:'一盒有 12 顆巧克力，吃了這盒的 1/4，吃了幾顆？',o:['3','4','8','9'],t:'1/4 是「平分成 4 份，拿 1 份」，不是拿 4 顆。',s:[
+ ['12 顆巧克力',rg(12,i=>D(110+60*(i%4),60+35*Math.floor(i/4),9))],
+ ['平分成 4 份（分母 4）',rg(4,i=>R(88+60*i,38,44,114,'b'))],
+ ['拿 1 份 = 3 顆',[R(84,34,52,122,'a'),T(110,182,'1 份 = 3 顆','a',16),T(200,210,'12 ÷ 4 = 3','b',17)]]]},
+{id:'n17',u:'u8',q:'把一條繩子平分成 8 段，其中 3 段是這條繩子的幾分之幾？',o:['3/8','8/3','3/5','5/8'],t:'分母是「全部平分成幾段」，分子是「拿了幾段」。',s:[
+ ['繩子平分成 8 段',[L(40,110,360,110),...rg(9,i=>L(40+40*i,100,40+40*i,120))]],
+ ['拿出 3 段',[L(40,110,160,110,'a w'),T(100,88,'3 段','a',16)]],
+ ['全部 8 段中的 3 段 → 3/8',[T(200,160,'分母 8（全部）','',16),T(200,190,'分子 3（拿的）','',16),T(330,88,'3/8','b',24)]]]},
+{id:'n18',u:'u9',q:'圓的半徑是 6 公分，直徑是幾公分？',o:['12','3','6','36'],t:'直徑穿過圓心，是兩條半徑接起來，直徑 = 半徑 × 2。',s:[
+ ['先畫圓，找到圓心',[C(200,105,80),D(200,105,4),T(200,128,'圓心','',13)]],
+ ['半徑：圓心到圓上',[L(200,105,280,105,'a'),T(240,96,'6','a',16)]],
+ ['直徑 = 6 + 6 = 12 公分',[L(120,105,200,105,'b'),T(160,96,'6','b',16),T(200,212,'直徑 = 半徑 × 2 = 12 公分','b',16)]]]},
+{id:'n19',u:'u9',q:'3 個一樣大的圓排成一排，緊緊相連。圓的半徑是 2 公分，總長是幾公分？',o:['12','6','8','10'],t:'總長是 3 個「直徑」接起來，不是 3 個半徑。',s:[
+ ['3 個圓排一排',[C(100,95,50),C(200,95,50),C(300,95,50)]],
+ ['每個圓的直徑 = 2 × 2 = 4 公分',[L(50,95,150,95,'a'),L(150,95,250,95,'a'),L(250,95,350,95,'a'),T(100,88,'4','a',15),T(200,88,'4','a',15),T(300,88,'4','a',15)]],
+ ['4 + 4 + 4 = 12 公分',[brace(50,350,152,1),T(200,208,'4 + 4 + 4 = 12 公分','b',17)]]]},
+{id:'n20',u:'u10',q:'一條 20 公尺的路，從頭到尾每隔 5 公尺種一棵樹（兩端都種），共種幾棵？',o:['5','4','6','100'],t:'植樹問題：兩端都種時，棵數 = 段數 + 1。',s:[
+ ['20 公尺分成每段 5 公尺',[L(40,150,360,150),...rg(4,i=>T(80+80*i,174,'5 公尺','',13))]],
+ ['從頭種到尾：4 段，卻有 5 棵樹',rg(5,i=>[L(40+80*i,150,40+80*i,118,'b'),C(40+80*i,104,14,'b'),T(40+80*i,78,i+1,'a',15)]).flat()],
+ ['20 ÷ 5 = 4 段，4 + 1 = 5 棵',[T(200,207,'20 ÷ 5 = 4 段　段數 + 1 = 5 棵','b',16)]]]},
+{id:'n21',u:'u10',q:'把一根木頭鋸成 5 段，每鋸一次要 3 分鐘，一共要幾分鐘？',o:['12','15','9','8'],t:'鋸成 5 段只要鋸 4 次，次數 = 段數 − 1。',s:[
+ ['要把木頭鋸成 5 段',[R(30,80,340,50),T(200,60,'鋸成 5 段','',15)]],
+ ['5 段只要鋸 4 刀！',rg(4,i=>[L(98+68*i,68,98+68*i,142,'a'),T(98+68*i,162,`第${i+1}刀`,'a',13)]).flat()],
+ ['4 刀 × 3 分鐘 = 12 分鐘',[T(200,203,'4 × 3 = 12 分鐘','b',18)]]]},
+{id:'n22',u:'u10',q:'從 1 樓走到 3 樓要 6 分鐘。照這樣的速度，從 1 樓走到 5 樓要幾分鐘？',o:['12','10','15','9'],t:'1 樓到 3 樓只爬了 2 層，不是 3 層。',s:[
+ ['畫出 1 樓到 5 樓',[...rg(5,i=>L(120,fl(i+1),280,fl(i+1))),...rg(5,i=>T(92,fl(i+1)+5,`${i+1}樓`,'',14))]],
+ ['1 樓到 3 樓只爬 2 層：6 ÷ 2 = 3 分鐘一層',rg(2,i=>[P(`M290 ${fl(i+1)} Q322 ${fl(i+1)-19} 290 ${fl(i+2)}`,'a'),T(345,fl(i+1)-14,`第${i+1}層`,'a',13)]).flat()],
+ ['1 樓到 5 樓爬 4 層：4 × 3 = 12 分鐘',[...rg(2,i=>[P(`M290 ${fl(i+3)} Q322 ${fl(i+3)-19} 290 ${fl(i+4)}`,'b'),T(345,fl(i+3)-14,`第${i+3}層`,'b',13)]).flat()]]]},
+{id:'n23',u:'u10',q:'小明排隊，從前面數他是第 6 個，從後面數他是第 4 個。這一排共有幾人？',o:['9','10','8','11'],t:'小明被前、後各數了一次，加起來要再減 1。',s:[
+ ['一排人，紅色是小明',[...rg(9,i=>C(40+40*i,110,13,i===5?'a':'')),T(18,115,'前','',14),T(384,115,'後','',14)]],
+ ['從前面數到小明：6 人',rg(6,i=>T(40+40*i,80,i+1,'b',15))],
+ ['從後面數到小明：4 人',rg(4,j=>T(360-40*j,148,j+1,'a',15))],
+ ['6 + 4 − 1 = 9 人（小明被數了兩次）',[T(200,200,'6 + 4 − 1 = 9 人','b',18)]]]},
+{id:'n24',u:'u10',q:'一條直線上有 A、B、C、D 四個點，一共有幾條線段？',o:['6','4','3','10'],t:'有順序地數：從 A 出發、從 B 出發、從 C 出發，才不會漏掉或重複。',s:[
+ ['直線上 4 個點',[L(50,150,360,150),...[70,160,250,340].map(x=>D(x,150,6)),...['A','B','C','D'].map((c,i)=>T(70+90*i,180,c,'',18))]],
+ ['從 A 出發：AB、AC、AD，3 條',[160,250,340].map(x=>H(70,x,144,'a',(x-70)*.35))],
+ ['從 B 出發：BC、BD，2 條',[250,340].map(x=>H(160,x,144,'b',(x-160)*.35))],
+ ['從 C 出發：CD，1 條。3 + 2 + 1 = 6 條',[H(250,340,144,'',32),T(200,210,'3 + 2 + 1 = 6 條','b',17)]]]},
+{id:'n25',u:'u10',q:'今年哥哥 11 歲、弟弟 7 歲。5 年後，哥哥比弟弟大幾歲？',o:['4','9','5','14'],t:'年齡差永遠不會變，兩個人每年都一起長大 1 歲。',s:[
+ ['今年：哥哥 11 歲、弟弟 7 歲',[T(40,58,'哥','',15),T(40,94,'弟','',15),R(70,40,154,26),R(70,76,98,26),T(147,58,'11 歲','',13),T(119,94,'7 歲','',13)]],
+ ['相差 4 歲',[R(168,76,56,26,'a'),T(196,94,'差 4','a',13)]],
+ ['5 年後兩人都 +5，差距還是 4 歲！',[T(40,148,'哥','',15),T(40,184,'弟','',15),R(70,130,224,26),R(70,166,168,26),R(224,130,70,26,'b'),R(168,166,70,26,'b'),T(259,148,'+5','b',13),T(203,184,'+5','b',13),R(238,166,56,26,'a'),T(266,184,'差 4','a',13),T(350,148,'16 歲','',14),T(350,184,'12 歲','',14)]]]}
+];
+
+function player(el,onEnd){
+  const svg=el.querySelector('svg'),cap=el.querySelector('.cap'),dots=el.querySelector('.dots'),pp=el.querySelector('.pp'),dq=el.querySelector('.dq');
+  let q=null,i=0,tm=null,on=false;
+  const last=()=>i>=q.s.length-1;
+  const lbl=()=>{pp.textContent=on?'暫停':(q&&last()?'重播':'播放')};
+  function show(n){
+    i=n;
+    svg.innerHTML=q.s.slice(0,i+1).map((s,j)=>`<g class="${j<i?'old':''}">${s[1].join('')}</g>`).join('');
+    const kids=[...svg.lastElementChild.children],per=Math.min(.16,2.2/Math.max(kids.length,1));
+    kids.forEach((k,m)=>{k.style.animationDelay=(m*per).toFixed(2)+'s'});
+    cap.textContent=`${i+1}/${q.s.length}　${q.s[i][0]}`;
+    dots.innerHTML=q.s.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');
+    return kids.length*per;
+  }
+  function run(){
+    clearTimeout(tm);if(!on)return;
+    if(last()){on=false;lbl();if(onEnd)tm=setTimeout(onEnd,2600);return}
+    const d=show(i+1);tm=setTimeout(run,(d+2.2)*1000);
+  }
+  function load(nq,auto){
+    q=nq;clearTimeout(tm);on=!!auto;
+    if(dq)dq.textContent=q.q;
+    const d=show(0);lbl();
+    if(on)tm=setTimeout(run,(d+2.2)*1000);
+  }
+  pp.onclick=()=>{if(!q)return;clearTimeout(tm);
+    if(on){on=false;lbl();return}
+    on=true;lbl();
+    if(last()){const d=show(0);tm=setTimeout(run,(d+2.2)*1000)}else run();
+  };
+  el.querySelector('.pv').onclick=()=>{if(!q)return;on=false;clearTimeout(tm);show(Math.max(0,i-1));lbl()};
+  el.querySelector('.nx').onclick=()=>{if(!q)return;on=false;clearTimeout(tm);show(Math.min(q.s.length-1,i+1));lbl()};
+  return {load,stop(){on=false;clearTimeout(tm);if(q)lbl()}};
+}
+
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const KW='nanyi3-wrong-v1',KS='nanyi3-stars-v1';
+const W=new Set(ld(KW,[]).filter(id=>Q.some(q=>q.id===id)));
+let stars=+ld(KS,0)||0;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function stats(){$('#sStar').textContent=stars;$('#sWrong').textContent=W.size;$('#revInfo').textContent=W.size?`錯題本裡有 ${W.size} 題，練到答對就會移除`:'答錯的題目會自動收進錯題本';sv(KW,[...W]);sv(KS,stars)}
+
+let demoI=0;const demoList=shuf(Q);
+const demo=player($('#demo'),()=>{demoI=(demoI+1)%demoList.length;demo.load(demoList[demoI],true)});
+const pb=player($('#pb')),db=player($('#db'));
+
+const KB='nanyi3-best-v1';const best=ld(KB,{});
+const MON={u1:['千位鼠','#f6b73c','round','千'],u2:['借位狸','#c98a5a','point','−'],u3:['乘乘狐','#ff7a45','point','×'],u4:['毫米蟲','#8bd16a','ant','mm'],u5:['直角龍','#5bb6e8','horn','∟'],u6:['分分兔','#f4a6c6','long','÷'],u7:['規律鳥','#a68cf0','crest','…'],u8:['分數貓','#ffd166','point','½'],u9:['圓滾滾','#6fd3c4','none','○'],u10:['奧數獅','#f08a5d','mane','★']};
+function mon(u,ev,sil){
+  const [,c0,e,sy]=MON[u],c=sil?'#2c4d43':c0,dk=sil?'#2c4d43':'rgba(0,0,0,.18)';
+  const ear={round:`<circle cx="36" cy="34" r="15" fill="${c}"/><circle cx="84" cy="34" r="15" fill="${c}"/><circle cx="36" cy="34" r="7" fill="${dk}"/><circle cx="84" cy="34" r="7" fill="${dk}"/>`,
+   point:`<path d="M26 50 L32 10 L54 36Z M94 50 L88 10 L66 36Z" fill="${c}"/><path d="M32 40 L34 20 L46 36Z M88 40 L86 20 L74 36Z" fill="${dk}"/>`,
+   ant:`<path d="M50 36 L40 10 M70 36 L80 10" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="10" r="6" fill="${sil?c:'#ffd23f'}"/><circle cx="80" cy="10" r="6" fill="${sil?c:'#ffd23f'}"/>`,
+   horn:`<path d="M42 38 L36 12 L52 34Z M78 38 L84 12 L68 34Z" fill="${sil?c:'#fff3c4'}"/><path d="M98 84 Q118 70 110 50 Q106 70 92 72Z" fill="${c}"/>`,
+   long:`<ellipse cx="46" cy="20" rx="9" ry="24" fill="${c}"/><ellipse cx="74" cy="20" rx="9" ry="24" fill="${c}"/><ellipse cx="46" cy="22" rx="4" ry="15" fill="${sil?c:'#fff'}" opacity=".7"/><ellipse cx="74" cy="22" rx="4" ry="15" fill="${sil?c:'#fff'}" opacity=".7"/>`,
+   crest:`<path d="M60 34 Q50 6 62 4 Q58 18 70 8 Q68 24 60 34Z" fill="${sil?c:'#ff8f7a'}"/><path d="M22 70 Q4 60 10 44 Q20 58 30 60Z M98 70 Q116 60 110 44 Q100 58 90 60Z" fill="${c}"/>`,
+   mane:`<circle cx="60" cy="62" r="50" fill="${sil?c:'#c4532b'}"/>`,none:''}[e];
+  const face=sil?`<text x="60" y="76" font-size="30" text-anchor="middle" fill="#9fc3b6" font-family="var(--f)">?</text>`:
+   `<ellipse cx="60" cy="80" rx="23" ry="18" fill="#fff" opacity=".55"/><text x="60" y="${sy.length>1?88:90}" font-size="${sy.length>1?16:20}" text-anchor="middle" fill="#1b2622" font-family="var(--f)">${sy}</text><circle cx="46" cy="56" r="8" fill="#fff"/><circle cx="74" cy="56" r="8" fill="#fff"/><circle cx="47" cy="57" r="4.5" fill="#1b2622"/><circle cx="75" cy="57" r="4.5" fill="#1b2622"/><circle cx="48.5" cy="55" r="1.6" fill="#fff"/><circle cx="76.5" cy="55" r="1.6" fill="#fff"/><ellipse cx="36" cy="68" rx="5" ry="3" fill="#ff8fa3" opacity=".8"/><ellipse cx="84" cy="68" rx="5" ry="3" fill="#ff8fa3" opacity=".8"/>`;
+  const crown=ev&&!sil?`<path d="M42 22 L46 8 L54 18 L60 4 L66 18 L74 8 L78 22Z" fill="#ffd23f" stroke="#b8860b" stroke-width="2"/><path d="M100 24 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff"/>`:'';
+  return `<svg viewBox="0 0 120 120" aria-label="${sil?'未收服':MON[u][0]}"><ellipse cx="60" cy="112" rx="34" ry="6" fill="rgba(0,0,0,.18)"/>${ear}<ellipse cx="60" cy="68" rx="38" ry="38" fill="${c}"/><ellipse cx="42" cy="104" rx="10" ry="6" fill="${c}"/><ellipse cx="78" cy="104" rx="10" ry="6" fill="${c}"/>${face}${crown}</svg>`;
+}
+const BALL=`<svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="21" fill="#6b4bd8" stroke="#1b2622" stroke-width="3"/><path d="M23 9 l4 9 10 1 -7.5 6.5 2.5 9.5 -9-5 -9 5 2.5-9.5L9 19l10-1z" fill="#ffd23f" stroke="#1b2622" stroke-width="1.5"/><ellipse cx="15" cy="13" rx="5" ry="3" fill="#fff" opacity=".5"/></svg>`;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const an=(el,k,ms)=>el.animate(k,{duration:RM?1:ms,easing:'ease-in-out',fill:'forwards'}).finished;
+function encounter(q){const m=$('#mon'),b=$('#ball');m.getAnimations().forEach(a=>a.cancel());b.getAnimations().forEach(a=>a.cancel());m.className='mon idle';m.innerHTML=mon(q.u,false,false);b.innerHTML=BALL;b.style.opacity=1;$('#fmsg').textContent=`野生的「${MON[q.u][0]}」出現了！答對就能收服牠！`}
+async function throwBall(ok,u){
+  const m=$('#mon'),b=$('#ball'),f=$('#field').getBoundingClientRect(),mr=m.getBoundingClientRect(),br=b.getBoundingClientRect();
+  const dx=mr.left+mr.width/2-br.left-br.width/2,dy=mr.top+mr.height*.55-br.top-br.height/2;
+  m.classList.remove('idle');$('#fmsg').textContent='丟出捕捉球！';
+  await an(b,[{transform:'translate(0,0) rotate(0)'},{transform:`translate(${dx/2}px,${dy-f.height*.35}px) rotate(360deg)`},{transform:`translate(${dx}px,${dy}px) rotate(720deg)`}],650);
+  if(ok){
+    await an(m,[{transform:'scale(1)',opacity:1,filter:'brightness(1)'},{transform:'scale(.15) translateY(40%)',opacity:0,filter:'brightness(3)'}],380);
+    const p=`translate(${dx}px,${dy+mr.height*.3}px)`;
+    await an(b,[{transform:`translate(${dx}px,${dy}px)`},{transform:p}],250);
+    await an(b,[{transform:p+' rotate(0)'},{transform:p+' rotate(-22deg)'},{transform:p+' rotate(22deg)'},{transform:p+' rotate(-16deg)'},{transform:p+' rotate(16deg)'},{transform:p+' rotate(0)'}],1000);
+    $('#fmsg').textContent=`太棒了！收服了「${MON[u][0]}」！`;
+  }else{
+    await an(b,[{transform:`translate(${dx}px,${dy}px)`,opacity:1},{transform:`translate(${dx-60}px,${dy+40}px) rotate(900deg)`,opacity:0}],450);
+    await an(m,[{transform:'translateY(0)'},{transform:'translateY(-30px)'},{transform:'translateY(0)'},{transform:'translateX(260px)',opacity:0}],750);
+    $('#fmsg').textContent=`「${MON[u][0]}」逃走了…看黑板把解法弄懂，下次再抓！`;
+  }
+}
+const KD='nanyi3-dex-v1';const dex=ld(KD,{});
+function dexR(){$('#dex').innerHTML=Object.keys(UN).map(u=>{const n=dex[u]||0,tot=Q.filter(q=>q.u===u).length,ev=best[u]===tot;return n?`<div class="dx">${mon(u,ev)}<b>${MON[u][0]}${ev?'（進化）':''}</b><small>抓到 ${n} 次・${UN[u]}</small></div>`:`<div class="dx no">${mon(u,false,true)}<b>？？？</b><small>${UN[u]}</small></div>`}).join('')}
+
+function units(){$('#units').innerHTML=Object.entries(UN).map(([k,v],i)=>{const n=Q.filter(q=>q.u===k).length,b=best[k];return `<button class="unit${b===n?' clr':''}" data-u="${k}"><em>第 ${i+1} 關${b===n?' ✓ 過關':''}</em><br>${v}<span>${n} 題${b!=null?`・最佳 ${b}/${n}`:''}</span></button>`}).join('')}
+units();dexR();
+
+const G={mode:'',unit:'',list:[],k:0,score:0,wrong:[],t0:0,left:0,iv:null,done:false};
+const names={sprint:'考試衝刺',review:'錯題複習',all:'全部挑戰',unit:'分單元挑戰'};
+function screen(id){for(const s of ['home','play','done'])$('#'+s).hidden=s!==id;window.scrollTo(0,0);demo.stop();pb.stop();db.stop();if(id==='home'){demo.load(demoList[demoI],true)}}
+function start(mode,unit){
+  let list;
+  if(mode==='sprint')list=shuf(Q).slice(0,10);
+  else if(mode==='review')list=shuf(Q.filter(q=>W.has(q.id)));
+  else if(mode==='unit')list=shuf(Q.filter(q=>q.u===unit));
+  else list=shuf(Q);
+  if(!list.length){$('#revInfo').textContent='錯題本是空的，先去挑戰別的模式吧！';return}
+  Object.assign(G,{mode,unit,list,k:0,score:0,wrong:[],caught:[],t0:Date.now(),done:false});
+  clearInterval(G.iv);$('#tm').hidden=mode!=='sprint';
+  if(mode==='sprint'){G.left=360;tickT();G.iv=setInterval(tickT,1000)}
+  screen('play');ask();
+}
+function tickT(){const m=Math.floor(G.left/60),s=G.left%60;$('#tm').textContent=`${m}:${String(s).padStart(2,'0')}`;if(G.left<=0){finish();return}G.left--}
+function ask(){
+  const q=G.list[G.k];G.done=false;
+  $('#pg').style.width=(G.k/G.list.length*100)+'%';
+  $('#qn').textContent=`第 ${G.k+1} / ${G.list.length} 題`;$('#qu').textContent=UN[q.u];$('#qt').textContent=q.q;
+  $('#op').innerHTML=shuf(q.o.map((t,j)=>({t,ok:j===0}))).map((o,j)=>`<button class="op" data-ok="${o.ok?1:0}">${'ABCD'[j]}．${o.t}</button>`).join('');
+  encounter(q);
+  $('#fb').hidden=true;$('#next').hidden=true;$('#hint').hidden=G.mode==='sprint';$('#pb').hidden=true;pb.stop();
+}
+$('#op').onclick=e=>{
+  const b=e.target.closest('.op');if(!b||G.done)return;G.done=true;
+  const q=G.list[G.k],ok=b.dataset.ok==='1';
+  for(const x of $('#op').children)if(x.dataset.ok==='1')x.classList.add('ok');
+  if(ok){G.score++;stars++;dex[q.u]=(dex[q.u]||0)+1;sv(KD,dex);G.caught.push(q.u);if(G.mode==='review')W.delete(q.id)}else{b.classList.add('no');W.add(q.id);G.wrong.push(q)}
+  stats();
+  throwBall(ok,q.u);
+  $('#fb').hidden=false;
+  $('#fbT').textContent=ok?`答對了！收服「${MON[q.u][0]}」`:'差一點！正確答案是 '+q.o[0];
+  $('#fbP').textContent=(G.mode==='sprint'&&!ok)?'考完再看圖解。':'易錯點：'+q.t;
+  $('#next').hidden=false;$('#next').textContent=G.k===G.list.length-1?'看成績':'下一題';
+  if(G.mode!=='sprint'){$('#hint').textContent='重看圖解影片';if(!ok){$('#pb').hidden=false;pb.load(q,true)}}
+  $('#next').focus({preventScroll:true});
+};
+$('#hint').onclick=()=>{const q=G.list[G.k];$('#pb').hidden=false;pb.load(q,true);$('#pb').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#next').onclick=()=>{if(G.k<G.list.length-1){G.k++;$('#hint').textContent='看圖解提示';ask();window.scrollTo({top:0})}else finish()};
+function finish(){
+  clearInterval(G.iv);
+  const n=G.list.length,sec=Math.round((Date.now()-G.t0)/1000);
+  screen('done');
+  $('#dMode').textContent=names[G.mode]+(G.mode==='unit'?'：'+UN[G.unit]:'');
+  $('#dTime').textContent=`用時 ${Math.floor(sec/60)} 分 ${sec%60} 秒`;
+  $('#dScore').textContent=`${G.score} / ${n}`;
+  if(G.mode==='unit'){if(!(best[G.unit]>=G.score))best[G.unit]=G.score;sv(KB,best);units()}
+  dexR();
+  $('#dCatch').innerHTML=G.caught.length?G.caught.map(u=>mon(u,best[u]===Q.filter(q=>q.u===u).length)).join(''):'';
+  const r=G.score/n;
+  $('#dMsg').textContent=G.mode==='sprint'&&G.k<n-1&&!G.done?'時間到了！':(r===1?'全對！'+(G.mode==='unit'?`「${MON[G.unit][0]}」進化了！`:'你是精靈數學大師！'):r>=.7?'很棒！把錯的題目看懂就更完美了。':'沒關係，看圖解影片把易錯點弄懂，再挑戰一次！');
+  $('#nextU').hidden=G.mode!=='unit';
+  $('#dWh').hidden=!G.wrong.length;$('#toRev').hidden=!W.size;$('#db').hidden=true;
+  $('#dW').innerHTML=G.wrong.map((q,j)=>`<button data-j="${j}">${UN[q.u]}｜${q.q}</button>`).join('');
+}
+$('#dW').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('#dW').children)x.classList.toggle('on',x===b);$('#db').hidden=false;db.load(G.wrong[+b.dataset.j],true);$('#db').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#again').onclick=()=>start(G.mode,G.unit);
+$('#nextU').onclick=()=>{const ks=Object.keys(UN);start('unit',ks[(ks.indexOf(G.unit)+1)%ks.length])};
+$('#toRev').onclick=()=>start('review');
+$('#home2').onclick=()=>screen('home');
+$('#quit').onclick=()=>{clearInterval(G.iv);screen('home')};
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('.mode');if(b)start(b.dataset.m)};
+$('#units').onclick=e=>{const b=e.target.closest('.unit');if(b)start('unit',b.dataset.u)};
+let wipeArm=false;
+$('#wipe').onclick=()=>{const b=$('#wipe');if(!wipeArm){wipeArm=true;b.textContent='再按一次確認清除';setTimeout(()=>{wipeArm=false;b.textContent='清除這台裝置的紀錄'},4000);return}
+  try{[KW,KS,KB,KD].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  W.clear();stars=0;for(const k in best)delete best[k];for(const k in dex)delete dex[k];
+  wipeArm=false;b.textContent='已清除';stats();units();dexR()};
+stats();demo.load(demoList[0],true);
+}
+</script>
+</body>
+</html>
